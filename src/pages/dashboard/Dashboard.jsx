@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ShoppingBag, CalendarDays, MessagesSquare, Users, GraduationCap, Handshake, Bell, ShieldCheck, ArrowRight, Plus, Search, Clock, XCircle, Heart, MessageCircle } from 'lucide-react';
-import { Card, Badge, PersonChip } from '../../components/common/Card';
+import { Card, PersonChip } from '../../components/common/Card';
 import { Section, Stat, ErrorState } from '../../components/common/Feedback';
 import Button from '../../components/common/Button';
-import { Skeleton, PageSkeleton } from '../../components/loaders/Skeletons';
+import { PageSkeleton } from '../../components/loaders/Skeletons';
 import { ListingCard, EventCard, AnnouncementCard, OpportunityCard } from '../../features/cards';
 import { useApi, useDocumentTitle } from '../../hooks/useApi';
 import { dashboardApi } from '../../services/api';
@@ -95,8 +95,6 @@ export default function Dashboard() {
           </Section>
         </div>
       </div>
-      {loading && <Skeleton className="h-0" />}
-      <Badge className="hidden" />
     </div>
   );
 }
