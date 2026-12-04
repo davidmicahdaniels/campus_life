@@ -88,6 +88,15 @@
   --color-adminside: var(--admin-side);
   --shadow-card: var(--shadow);
   --shadow-pop: var(--shadow-lg);
+  --text-xs--line-height: 1.6;
+  --text-sm--line-height: 1.7;
+  --text-base--line-height: 1.75;
+  --text-lg--line-height: 1.65;
+  --text-xl--line-height: 1.5;
+  --text-2xl--line-height: 1.4;
+  --leading-snug: 1.5;
+  --leading-tight: 1.4;
+  --leading-relaxed: 1.8;
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
@@ -97,10 +106,10 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 15px;
-  line-height: 1.55;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   }
-h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -0.01em; text-wrap: balance; }
 p { text-wrap: pretty; }
 @layer base { * { border-color: var(--line); } }
 ::selection { background: var(--brand); color: var(--brand-fg); }
