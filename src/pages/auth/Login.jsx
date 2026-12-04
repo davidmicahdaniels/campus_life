@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Mail, Lock, AlertCircle, Zap } from 'lucide-react';
+import { Mail, Lock, AlertCircle } from 'lucide-react';
 import AuthLayout from '../../components/layout/AuthLayout';
 import { Input } from '../../components/forms/Fields';
 import Button from '../../components/common/Button';
 import { useAuth } from '../../context/AuthContext';
-import { authProvider } from '../../services/supabase/auth';
-import { DEMO_ACCOUNTS, DEMO_PASSWORD } from '../../services/api/mock/accounts';
 import { useDocumentTitle } from '../../hooks/useApi';
 
 export default function Login() {
@@ -36,19 +34,6 @@ export default function Login() {
         <div className="flex justify-end"><Link to="/forgot-password" className="text-sm font-semibold text-brand hover:underline">Forgot password?</Link></div>
         <Button type="submit" size="lg" className="w-full" loading={busy}>Sign in</Button>
       </form>
-      {authProvider === 'mock' && (
-        <div className="mt-8 rounded-lg border border-dashed border-line bg-surface-2/60 p-4">
-          <p className="mb-3 flex items-center gap-1.5 text-xs font-bold text-subtle"><Zap size={13} />Demo mode · one-click sign in</p>
-          <div className="grid gap-2 sm:grid-cols-2">
-            {DEMO_ACCOUNTS.filter((a) => a.id !== 'u-admin').map((a) => (
-              <button key={a.id} type="button" disabled={busy} onClick={() => { const c = { email: a.email, password: DEMO_PASSWORD }; setForm(c); submit(null, c); }} className="rounded-md border border-line bg-surface px-3 py-2 text-left text-sm transition hover:border-brand">
-                <span className="block font-semibold">{a.label}</span><span className="block truncate text-xs text-subtle">{a.email}</span>
-              </button>
-            ))}
-          </div>
-          <p className="mt-3 text-xs text-subtle">Password for all demo accounts: <code className="rounded bg-surface-3 px-1">{DEMO_PASSWORD}</code>. Admin console: <Link to="/admin/login" className="font-semibold text-brand">/admin/login</Link></p>
-        </div>
-      )}
     </AuthLayout>
   );
 }
