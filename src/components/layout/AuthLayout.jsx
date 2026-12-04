@@ -1,36 +1,37 @@
 import { Link } from 'react-router-dom';
+import { Check } from 'lucide-react';
 import Logo from '../common/Logo';
 import { ThemeToggle } from '../common/Misc';
 
-const POINTS = [
-  ['Marketplace', 'Buy, sell, rent and swap with verified students'],
-  ['Events and opportunities', 'Clubs, internships, scholarships and gigs'],
-  ['Housing and study', 'Hostels, roommates and study groups'],
-  ['Community', 'Messages, posts and campus announcements'],
-];
+const POINTS = ['Marketplace for verified students', 'Events, clubs and opportunities', 'Hostels, roommates and study groups', 'Campus announcements and community'];
 
 export default function AuthLayout({ children, title, subtitle, admin, footer }) {
   return (
-    <div className="grid min-h-screen bg-surface lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className={`hidden p-12 text-white lg:flex lg:flex-col lg:justify-between ${admin ? 'bg-adminside' : 'bg-[#08679f]'}`}>
-        <Logo light sub={admin ? 'Admin console' : undefined} />
-        <div className="max-w-md">
+    <div className="grid min-h-screen bg-surface lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      <aside className={`relative hidden overflow-hidden text-white lg:flex lg:flex-col ${admin ? 'bg-adminside p-12' : 'bg-[#08679f]'}`}>
+        {!admin && (
+          <>
+            <img src="/images/campus-students.jpg" alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
+            <div className="absolute inset-0" style={{ background: 'linear-gradient(0deg, rgba(8,103,159,.97) 0%, rgba(8,103,159,.93) 36%, rgba(8,103,159,.55) 58%, rgba(8,103,159,.1) 80%, rgba(8,103,159,.7) 100%)' }} />
+          </>
+        )}
+        <div className={`relative flex flex-1 flex-col ${admin ? '' : 'p-12'}`}>
+          <Logo light sub={admin ? 'Admin console' : undefined} />
           {admin ? (
-            <>
-              <h2 className="text-3xl font-bold">Keep campus safe, verified and running smoothly.</h2>
+            <div className="my-auto max-w-md">
+              <h2 className="text-3xl font-bold leading-tight">Keep campus safe, verified and running smoothly.</h2>
               <p className="mt-4 leading-relaxed text-white/75">Review verifications, handle reports, moderate content and publish announcements for the whole university.</p>
-            </>
+            </div>
           ) : (
-            <>
-              <h2 className="text-3xl font-bold leading-tight">One platform.<br />Everything campus.</h2>
-              <p className="mt-3 max-w-sm text-base leading-relaxed text-white/85">Campus Life brings student services, trade, events and community together in one place.</p>
-              <ul className="mt-10 space-y-4">
-                {POINTS.map(([h, t]) => <li key={h} className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true" /><span><span className="block font-semibold">{h}</span><span className="block text-sm text-white/80">{t}</span></span></li>)}
+            <div className="mt-auto max-w-lg">
+              <h2 className="text-4xl font-bold leading-tight">One platform.<br />Everything campus.</h2>
+              <p className="mt-4 text-lg leading-relaxed text-white/90">Student services, trade, events and community, together in one place.</p>
+              <ul className="mt-8 grid max-w-md gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+                {POINTS.map((t) => <li key={t} className="flex items-start gap-2.5"><Check size={16} className="mt-0.5 shrink-0" aria-hidden="true" /><span className="text-white/95">{t}</span></li>)}
               </ul>
-            </>
+            </div>
           )}
         </div>
-        <p className="text-xs text-white/65">© {new Date().getFullYear()} Campus Life</p>
       </aside>
       <main className="flex flex-col px-5 py-6 sm:px-10">
         <div className="flex items-center justify-between lg:justify-end"><Link to="/" className="lg:hidden"><Logo /></Link><ThemeToggle /></div>
@@ -40,6 +41,7 @@ export default function AuthLayout({ children, title, subtitle, admin, footer })
           <div className="mt-7">{children}</div>
           {footer && <div className="mt-6 text-sm text-muted">{footer}</div>}
         </div>
+        <p className="text-center text-xs text-subtle">© {new Date().getFullYear()} Campus Life</p>
       </main>
     </div>
   );
