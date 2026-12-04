@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPin, CalendarDays, Clock, Users, Building2, ShoppingBag, BedDouble, Store, UtensilsCrossed, Handshake, Star } from 'lucide-react';
+import { MapPin, CalendarDays, Check, Clock, Users, Building2, ShoppingBag, BedDouble, Store, UtensilsCrossed, Handshake, Star } from 'lucide-react';
 import { Card, Badge, StatusBadge, PersonChip } from '../components/common/Card';
 import Img from '../components/common/Img';
 import { money, fmtDate, fmtTime, daysUntil, timeAgo, truncate, fmtDistance } from '../utils/format';
@@ -36,21 +36,49 @@ export function EventDateChip({ date, className = '' }) {
   return <div className={`flex h-14 w-14 shrink-0 flex-col items-center justify-center border border-line bg-surface text-center ${className}`}><span className="text-xs font-semibold leading-none text-brand">{d.toLocaleString(undefined, { month: 'short' })}</span><span className="mt-0.5 text-xl font-bold leading-tight">{d.getDate()}</span></div>;
 }
 
-/** Events read as a dated noticeboard entry: date first, details beside it, optional thumbnail. */
+/** Event card: dated header (photo, or a date panel when there is none), details, attendance footer. */
 export function EventCard({ item: e }) {
+  const start = new Date(e.start_date);
   const past = new Date(e.end_date) < new Date();
+  const full = e.spots_left === 0;
+  const few = e.spots_left != null && e.spots_left > 0 && e.spots_left <= 10;
+  const pct = e.capacity ? Math.min(100, Math.round((e.registered_count / e.capacity) * 100)) : null;
   return (
-    <Row to={`/events/${e.id}`} className="flex gap-4">
-      <EventDateChip date={e.start_date} className="rounded-md" />
-      <div className="min-w-0 flex-1 space-y-1.5">
-        <div className="flex flex-wrap items-center gap-1.5"><Badge>{e.category}</Badge>{e.status !== 'published' && <StatusBadge status={e.status} />}{past && <Badge>Ended</Badge>}{e.is_registered && <Badge tone="ok">Registered</Badge>}{e.spots_left !== null && e.spots_left !== undefined && e.spots_left <= 10 && !past && <Badge tone={e.spots_left === 0 ? 'bad' : 'warn'}>{e.spots_left === 0 ? 'Full' : `${e.spots_left} left`}</Badge>}</div>
-        <h3 className="line-clamp-2 font-semibold leading-snug group-hover:text-brand">{e.title}</h3>
-        <p className="flex items-center gap-1.5 text-sm text-muted"><Clock size={14} className="shrink-0" />{fmtDate(e.start_date, { weekday: 'short', day: 'numeric', month: 'short' })} · {fmtTime(e.start_date)}</p>
-        <p className="flex items-center gap-1.5 truncate text-sm text-muted"><MapPin size={14} className="shrink-0" />{e.venue}</p>
-        <p className="flex items-center gap-1 text-xs text-subtle"><Users size={13} />{e.registered_count}{e.capacity ? ` / ${e.capacity}` : ''} going</p>
+    <Card hover to={`/events/${e.id}`} className={`group flex h-full flex-col overflow-hidden ${past ? 'opacity-75' : ''}`}>
+      {e.image_path ? (
+        <div className="relative">
+          <Img path={e.image_path} seed={e.id} icon={CalendarDays} className="aspect-[16/9]" />
+          <EventDateChip date={e.start_date} className="absolute left-3 top-3 rounded-md" />
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-3 bg-brand-soft px-5 py-4">
+          <div className="flex items-baseline gap-2.5 text-brand">
+            <span className="text-4xl font-bold leading-none">{start.getDate()}</span>
+            <span className="text-sm font-semibold leading-tight">{start.toLocaleString(undefined, { month: 'short' })}<br /><span className="font-medium opacity-80">{start.toLocaleString(undefined, { weekday: 'short' })}</span></span>
+          </div>
+          <span className="text-sm font-semibold text-brand">{fmtTime(e.start_date)}</span>
+        </div>
+      )}
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {e.category && <Badge tone="brand">{e.category}</Badge>}
+          {e.status !== 'published' && <StatusBadge status={e.status} />}
+          {past && <Badge>Ended</Badge>}
+        </div>
+        <h3 className="line-clamp-2 text-lg font-semibold leading-snug group-hover:text-brand">{e.title}</h3>
+        <ul className="space-y-1.5 text-sm text-muted">
+          {e.image_path && <li className="flex items-center gap-2"><Clock size={15} className="shrink-0 text-subtle" />{fmtDate(e.start_date, { weekday: 'short', day: 'numeric', month: 'short' })} · {fmtTime(e.start_date)}</li>}
+          <li className="flex items-center gap-2"><MapPin size={15} className="shrink-0 text-subtle" /><span className="truncate">{e.venue}</span></li>
+        </ul>
+        <div className="mt-auto border-t border-line pt-3">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="flex items-center gap-1.5 text-muted"><Users size={15} className="text-subtle" />{e.registered_count}{e.capacity ? ` / ${e.capacity}` : ''} going</span>
+            {e.is_registered ? <Badge tone="ok" icon={Check}>Registered</Badge> : full ? <Badge tone="bad">Full</Badge> : few && !past ? <Badge tone="warn">{e.spots_left} left</Badge> : <span className="text-sm font-medium text-brand">{past ? 'View' : 'Details'}</span>}
+          </div>
+          <div className="mt-2.5 h-1 overflow-hidden rounded bg-surface-3" role="presentation">{pct != null && <div className={`h-full rounded ${pct >= 90 ? 'bg-warn' : 'bg-brand'}`} style={{ width: `${pct}%` }} />}</div>
+        </div>
       </div>
-      {e.image_path && <Img path={e.image_path} seed={e.id} icon={CalendarDays} className="hidden h-24 w-24 shrink-0 rounded-md sm:block" />}
-    </Row>
+    </Card>
   );
 }
 
