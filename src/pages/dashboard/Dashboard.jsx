@@ -42,8 +42,8 @@ export default function Dashboard() {
     { to: '/community', label: 'Community', icon: MessagesSquare }, { to: '/roommates', label: 'Roommates', icon: Users },
   ];
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-10">
+      <header className="flex flex-col gap-5 pb-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-subtle">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{greet()}, {user.full_name.split(' ')[0]}</h1>
@@ -66,7 +66,7 @@ export default function Dashboard() {
                 {actions.map((a) => <Link key={a.to} to={a.to} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 font-medium text-fg transition-colors hover:border-brand hover:text-brand"><a.icon size={16} />{a.label}</Link>)}
       </nav>
 
-      <div className="grid gap-8 xl:grid-cols-3">
+      <div className="grid gap-x-10 gap-y-10 xl:grid-cols-3">
         <div className="space-y-8 xl:col-span-2">
           <Section title="Announcements" action={<Link to="/announcements" className="flex items-center gap-1 text-sm font-semibold text-brand">All <ArrowRight size={15} /></Link>}>
             <div className="grid">{d.announcements.length ? d.announcements.map((a) => <AnnouncementCard key={a.id} item={a} />) : <p className="text-sm text-muted">No announcements right now.</p>}</div>
