@@ -6,7 +6,7 @@ import {
 
 /** User-side navigation. `roles` (optional) restricts visibility; `section` groups the sidebar. */
 export const USER_NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, section: 'Home', end: true },
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, section: 'Home', end: true },
   { to: '/announcements', label: 'Announcements', icon: Megaphone, section: 'Home' },
   { to: '/community', label: 'Community', icon: MessagesSquare, section: 'Home' },
   { to: '/events', label: 'Events', icon: CalendarDays, section: 'Discover' },
@@ -33,7 +33,7 @@ export const USER_MENU = [
 
 /** Bottom bar shown on small screens. */
 export const USER_TABS = [
-  { to: '/', label: 'Home', icon: LayoutDashboard, end: true },
+  { to: '/dashboard', label: 'Home', icon: LayoutDashboard, end: true },
   { to: '/marketplace', label: 'Market', icon: ShoppingBag },
   { to: '/events', label: 'Events', icon: CalendarDays },
   { to: '/messages', label: 'Chats', icon: MessageCircle },

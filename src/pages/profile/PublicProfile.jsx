@@ -24,7 +24,7 @@ export default function PublicProfile() {
   const me = user.id === p.id;
   return (
     <div className="space-y-8">
-      <div><BackLink to="/" />
+      <div><BackLink to="/dashboard" />
         <Card className="overflow-hidden"><div className="h-24 bg-brand sm:h-32" />
           <div className="px-5 pb-6 sm:px-8"><div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end">
             <Avatar person={p} size="xl" className="!h-24 !w-24 ring-4 ring-surface sm:!h-28 sm:!w-28" />

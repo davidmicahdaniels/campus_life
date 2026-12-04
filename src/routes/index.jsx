@@ -7,6 +7,7 @@ import { PageSkeleton } from '../components/loaders/Skeletons';
 import NotFound from '../pages/NotFound';
 
 const L = (f) => lazy(f);
+const Landing = L(() => import('../pages/landing/Landing'));
 const Login = L(() => import('../pages/auth/Login'));
 const AdminLogin = L(() => import('../pages/auth/AdminLogin'));
 const Register = L(() => import('../pages/auth/Register'));
@@ -58,6 +59,7 @@ export default function AppRoutes() {
   return (
     <Suspense fallback={<div className="p-8"><PageSkeleton /></div>}>
       <Routes>
+        <Route path="/" element={<Landing />} />
         {/* public / guest */}
         <Route element={<GuestOnly />}>
           <Route path="/login" element={<Login />} />
@@ -72,7 +74,7 @@ export default function AppRoutes() {
         {/* student / vendor / organization side */}
         <Route element={<RequireAuth />}>
           <Route element={<UserLayout />}>
-            <Route index element={<Dashboard />} />
+            <Route path="dashboard" element={<Dashboard />} />
             <Route path="profile" element={<Profile />} />
             <Route path="students/:id" element={<PublicProfile />} />
             <Route path="settings" element={<Settings />} />
@@ -121,7 +123,7 @@ export default function AppRoutes() {
           </Route>
         </Route>
 
-        <Route path="/home" element={<Navigate to="/" replace />} />
+        <Route path="/home" element={<Navigate to="/dashboard" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
