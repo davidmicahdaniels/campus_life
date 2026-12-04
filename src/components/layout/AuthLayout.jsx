@@ -3,16 +3,16 @@ import Logo from '../common/Logo';
 import { ThemeToggle } from '../common/Misc';
 
 const POINTS = [
-  ['Marketplace', 'Buy, sell, rent and swap with verified students.'],
-  ['Events & opportunities', 'Register for events, clubs, internships and gigs.'],
-  ['Housing & study', 'Find hostels, roommates and study groups.'],
-  ['Community', 'Message, post and connect across campus.'],
+  ['Marketplace', 'Buy, sell, rent and swap with verified students'],
+  ['Events and opportunities', 'Clubs, internships, scholarships and gigs'],
+  ['Housing and study', 'Hostels, roommates and study groups'],
+  ['Community', 'Messages, posts and campus announcements'],
 ];
 
 export default function AuthLayout({ children, title, subtitle, admin, footer }) {
   return (
     <div className="grid min-h-screen bg-surface lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className={`hidden p-12 text-white lg:flex lg:flex-col lg:justify-between ${admin ? 'bg-adminside' : 'bg-brand'}`}>
+      <aside className={`hidden p-12 text-white lg:flex lg:flex-col lg:justify-between ${admin ? 'bg-adminside' : 'bg-[#08679f]'}`}>
         <Logo light sub={admin ? 'Admin console' : undefined} />
         <div className="max-w-md">
           {admin ? (
@@ -22,10 +22,11 @@ export default function AuthLayout({ children, title, subtitle, admin, footer })
             </>
           ) : (
             <>
-              <h2 className="text-3xl font-bold">One platform. Everything campus.</h2>
-              <dl className="mt-8 divide-y divide-white/20 border-y border-white/20">
-                {POINTS.map(([h, t]) => <div key={h} className="py-3.5"><dt className="font-semibold">{h}</dt><dd className="mt-0.5 text-sm text-white/75">{t}</dd></div>)}
-              </dl>
+              <h2 className="text-3xl font-bold leading-tight">One platform.<br />Everything campus.</h2>
+              <p className="mt-3 max-w-sm text-base leading-relaxed text-white/85">Campus Life brings student services, trade, events and community together in one place.</p>
+              <ul className="mt-10 space-y-4">
+                {POINTS.map(([h, t]) => <li key={h} className="flex gap-3"><span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-white" aria-hidden="true" /><span><span className="block font-semibold">{h}</span><span className="block text-sm text-white/80">{t}</span></span></li>)}
+              </ul>
             </>
           )}
         </div>
