@@ -11,7 +11,7 @@ export default function AuthLayout({ children, title, subtitle, admin, footer })
   return (
     <div className="grid min-h-screen bg-surface lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
       <aside className="relative hidden overflow-hidden bg-[#0b2a3d] text-white lg:flex lg:flex-col">
-        <img src={admin ? '/images/university-gate.jpg' : '/images/campus-students.jpg'} alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
+        <img src={admin ? '/images/admin-campus.svg' : '/images/campus-students.jpg'} alt="" className="absolute inset-0 h-full w-full object-cover object-top" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(0deg, rgba(${admin ? '11,42,61' : '8,103,159'},.97) 0%, rgba(${admin ? '11,42,61' : '8,103,159'},.93) 36%, rgba(${admin ? '11,42,61' : '8,103,159'},.55) 58%, rgba(${admin ? '11,42,61' : '8,103,159'},.15) 78%, rgba(${admin ? '11,42,61' : '8,103,159'},.8) 100%)` }} />
         <div className="relative flex flex-1 flex-col p-12">
           <Logo light sub={admin ? 'Admin console' : undefined} />
