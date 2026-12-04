@@ -8,8 +8,9 @@ import { Badge, Avatar } from '../../components/common/Card';
 import { FullScreenLoader } from '../../components/loaders/Skeletons';
 import { useAuth } from '../../context/AuthContext';
 import { useDocumentTitle } from '../../hooks/useApi';
+import { REVIEWS } from '../../constants/reviews';
 
-const NAV = [['Features', '#features'], ['How it works', '#how'], ['Safety', '#safety'], ['FAQ', '#faq']];
+const NAV = [['Features', '#features'], ['How it works', '#how'], ['Safety', '#safety'], ['Reviews', '#reviews'], ['FAQ', '#faq']];
 const wrap = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
 
 const FEATURES = [
@@ -211,9 +212,44 @@ function Groups() {
   );
 }
 
+function Reviews() {
+  const feat = REVIEWS.find((r) => r.featured) || REVIEWS[0];
+  const rest = REVIEWS.filter((r) => r !== feat);
+  const Who = ({ r }) => (
+    <figcaption className="mt-5 flex items-center gap-3">
+      <Avatar name={r.name} size="md" />
+      <div className="min-w-0 text-sm"><p className="font-semibold">{r.name}{r.sample && <span className="ml-2 rounded bg-surface-2 px-1.5 py-0.5 text-xs font-medium text-subtle">Sample review</span>}</p><p className="text-muted">{r.detail}</p></div>
+    </figcaption>
+  );
+  return (
+    <section id="reviews" className="scroll-mt-16 bg-bg py-16 sm:py-24">
+      <div className={wrap}>
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold text-brand">Reviews</p>
+          <h2 className="mt-2 text-3xl font-bold">What students and clubs say.</h2>
+        </div>
+        <div className="mt-12 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+          <figure className="border-l-4 border-brand pl-6 sm:pl-8">
+            <blockquote className="text-2xl font-semibold leading-snug sm:text-3xl">“{feat.quote}”</blockquote>
+            <Who r={feat} />
+          </figure>
+          <div className="divide-y divide-line border-y border-line">
+            {rest.map((r) => (
+              <figure key={r.quote} className="py-6 first:pt-6">
+                <blockquote className="leading-relaxed text-fg">“{r.quote}”</blockquote>
+                <Who r={r} />
+              </figure>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Faq() {
   return (
-    <section id="faq" className="scroll-mt-16 bg-bg py-16 sm:py-24">
+    <section id="faq" className="scroll-mt-16 bg-surface py-16 sm:py-24">
       <div className={`${wrap} grid gap-10 lg:grid-cols-[1fr_1.6fr] lg:gap-20`}>
         <div>
           <p className="text-sm font-semibold text-brand">Questions</p>
@@ -235,7 +271,7 @@ function Faq() {
 
 function FinalCta() {
   return (
-    <section className="bg-surface py-16 sm:py-20">
+    <section className="bg-bg py-16 sm:py-20">
       <div className={`${wrap} flex flex-col items-start justify-between gap-6 border-y border-line py-12 md:flex-row md:items-center`}>
         <div className="max-w-xl"><h2 className="text-3xl font-bold">Join your campus community today.</h2><p className="mt-2 text-lg text-muted">Create a free account and verify in a few minutes.</p></div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row"><Button to="/register" size="lg">Create account</Button><Button to="/login" size="lg" variant="secondary">Log in</Button></div>
@@ -276,7 +312,7 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-bg text-fg">
       <Header />
-      <main><Hero /><Features /><How /><Safety /><Groups /><Faq /><FinalCta /></main>
+      <main><Hero /><Features /><How /><Safety /><Groups /><Reviews /><Faq /><FinalCta /></main>
       <Footer />
     </div>
   );
