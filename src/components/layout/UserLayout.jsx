@@ -45,7 +45,7 @@ export default function UserLayout() {
         {!isVerified && !bannerOff && !user.roles.includes('admin') && (
           <div className="flex items-center gap-3 border-b border-warn/30 bg-warn-soft px-4 py-2.5 text-sm text-warn sm:px-6">
             <ShieldAlert size={18} className="shrink-0" />
-            <p className="flex-1"><span className="font-semibold">Verify your student status</span><span className="hidden sm:inline"> to register for events, post and list items.</span> <Link to="/verification" className="font-bold underline">Verify now</Link></p>
+            <p className="flex-1"><span className="font-semibold">Verify your student status</span><span className="hidden sm:inline"> to register for events and list items.</span> <Link to="/verification" className="font-bold underline">Verify now</Link></p>
             <button aria-label="Dismiss" onClick={() => { sessionStorage.setItem('cl_vbanner', '1'); setBannerOff(true); }}><X size={16} /></button>
           </div>
         )}
