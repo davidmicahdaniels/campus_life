@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Users, BadgeCheck, FileCheck2, Flag, ShoppingBag, CalendarDays, MessagesSquare, Building2, ArrowRight, GraduationCap, Handshake, Store } from 'lucide-react';
 import { Card, StatusBadge, PersonChip } from '../../components/common/Card';
-import { PageHeader, Stat, Section, ErrorState, EmptyState } from '../../components/common/Feedback';
+import { PageHeader, Stat, StatStrip, Section, ErrorState, EmptyState } from '../../components/common/Feedback';
 import { LineChart, BarList } from '../../components/common/Charts';
 import { PageSkeleton } from '../../components/loaders/Skeletons';
 import { adminApi } from '../../services/api';
@@ -19,12 +19,12 @@ export default function AdminDashboard() {
   return (
     <>
       <PageHeader title={`Welcome back, ${user.full_name.split(' ')[0]}`} subtitle="Here’s the state of Campus Life right now." />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatStrip>
         <Stat label="Total users" value={t.users} icon={Users} hint={`${t.suspended_users} suspended/banned`} />
         <Stat label="Verified students" value={t.verified_users} icon={BadgeCheck} tone="ok" hint={`${Math.round((t.verified_users / Math.max(1, t.users)) * 100)}% of users`} />
         <Stat label="Pending verifications" value={t.pending_verifications} icon={FileCheck2} tone="warn" to="/admin/verifications" />
         <Stat label="Open reports" value={t.open_reports} icon={Flag} tone="bad" to="/admin/reports" />
-      </div>
+      </StatStrip>
       <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-3">
         {[[ShoppingBag, t.listings, 'Listings'], [CalendarDays, t.events, 'Events'], [MessagesSquare, t.posts, 'Posts'], [Building2, t.accommodations, 'Accommodation'], [GraduationCap, t.groups, 'Study groups'], [Store, t.vendors, 'Businesses']].map(([I, n, l]) => (
           <div key={l} className="flex items-baseline gap-2"><p className="text-lg font-bold">{n}</p><p className="text-sm text-muted">{l}</p></div>))}

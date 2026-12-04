@@ -40,15 +40,19 @@ export function PageHeader({ title, subtitle, actions, back, children }) {
   );
 }
 
+/** Figures sit in one ruled strip: hairline dividers via the 1px gap on a line-coloured ground. */
+export const StatStrip = ({ children, className }) => <div className={clsx('grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-flow-col sm:auto-cols-fr max-sm:[&>*:last-child:nth-child(odd)]:col-span-2', className)}>{children}</div>;
+
 export function Stat({ label, value, hint, to, tone }) {
   const colour = { bad: 'text-bad', warn: 'text-warn', ok: 'text-ok' }[tone] || 'text-fg';
   const body = (
-    <div className="border-t-2 border-brand/70 py-3 pr-3">
-      <p className={clsx('text-2xl font-bold leading-none sm:text-3xl', colour)}>{value}</p>
-      <p className="mt-2 truncate text-sm font-medium text-muted">{label}</p>{hint && <p className="text-xs text-subtle">{hint}</p>}
+    <div className="px-4 py-4">
+      <p className="truncate text-sm text-muted">{label}</p>
+      <p className={clsx('mt-1 text-3xl font-bold leading-tight', colour)}>{value}</p>
+      {hint && <p className="mt-0.5 text-xs text-subtle">{hint}</p>}
     </div>
   );
-  return to ? <Link to={to} className="block transition-colors hover:bg-brand-soft/60">{body}</Link> : <div>{body}</div>;
+  return to ? <Link to={to} className="block bg-surface transition-colors hover:bg-brand-soft">{body}</Link> : <div className="bg-surface">{body}</div>;
 }
 
 export function Section({ title, action, children, className }) {

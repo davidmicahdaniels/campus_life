@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ShoppingBag, CalendarDays, MessagesSquare, Users, GraduationCap, Handshake, Bell, ShieldCheck, ArrowRight, Plus, Search, Clock, XCircle, Heart, MessageCircle } from 'lucide-react';
 import { Card, PersonChip } from '../../components/common/Card';
-import { Section, Stat, ErrorState } from '../../components/common/Feedback';
+import { Section, Stat, StatStrip, ErrorState } from '../../components/common/Feedback';
 import Button from '../../components/common/Button';
 import { PageSkeleton } from '../../components/loaders/Skeletons';
 import { ListingCard, EventCard, AnnouncementCard, OpportunityCard } from '../../features/cards';
@@ -43,7 +43,7 @@ export default function Dashboard() {
   ];
   return (
     <div className="space-y-8">
-      <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-sm font-medium text-subtle">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{greet()}, {user.full_name.split(' ')[0]}</h1>
@@ -54,17 +54,16 @@ export default function Dashboard() {
 
       <VerificationCard status={d.verification_status} note={null} />
 
-      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+      <StatStrip>
         <Stat label="Events registered" value={d.summary.registered_events}  to="/events?tab=registered" />
         <Stat label="My active listings" value={d.summary.my_listings} to="/marketplace?tab=mine" />
         <Stat label="Study groups" value={d.summary.study_groups}  to="/study-groups?tab=mine" />
         <Stat label="Organizations" value={d.summary.organizations}  to="/organizations?tab=mine" />
         <Stat label="Unread alerts" value={unread}  to="/notifications" />
-      </div>
+      </StatStrip>
 
-      <nav aria-label="Quick links" className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto border-y border-line px-4 py-2 text-sm sm:mx-0 sm:px-0">
-        <span className="mr-2 shrink-0 font-semibold text-subtle">Go to</span>
-        {actions.map((a) => <Link key={a.to} to={a.to} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md px-3 font-semibold text-brand hover:bg-brand-soft"><a.icon size={16} />{a.label}</Link>)}
+      <nav aria-label="Quick links" className="no-scrollbar -mx-4 flex items-center gap-2 overflow-x-auto px-4 text-sm sm:mx-0 sm:px-0">
+                {actions.map((a) => <Link key={a.to} to={a.to} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 font-medium text-fg transition-colors hover:border-brand hover:text-brand"><a.icon size={16} />{a.label}</Link>)}
       </nav>
 
       <div className="grid gap-8 xl:grid-cols-3">
