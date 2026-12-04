@@ -59,7 +59,7 @@ export default function CrudPage({
         {sel && <div className="max-w-sm"><Card_ item={sel} /></div>}
         {!sel && <p className="text-center text-sm text-subtle">Tap a pin to preview a listing.</p>}
       </div>
-    ) : <div className={layout === 'list' ? 'space-y-3' : gridClass || 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}>{items.map((it) => <Card_ key={it.id} item={it} />)}</div>;
+    ) : <div className={layout === 'list' ? '' : gridClass || 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'}>{items.map((it) => <Card_ key={it.id} item={it} />)}</div>;
   };
 
   return (

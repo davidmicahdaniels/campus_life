@@ -6,12 +6,12 @@ import { CONFIG, getUniversity } from '../../constants/config';
 
 const TILES = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const pin = (color = '#4f46e5', active = false) => L.divIcon({
+const pin = (color = '#08679f', active = false) => L.divIcon({
   className: '',
   html: `<div style="width:${active ? 38 : 30}px;height:${active ? 38 : 30}px;border-radius:50% 50% 50% 0;background:${color};transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center"><div style="width:9px;height:9px;border-radius:50%;background:#fff;transform:rotate(45deg)"></div></div>`,
   iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -28],
 });
-const dot = L.divIcon({ className: '', html: '<div style="width:16px;height:16px;border-radius:50%;background:#0ea5e9;border:3px solid #fff;box-shadow:0 0 0 6px rgba(14,165,233,.25)"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
+const dot = L.divIcon({ className: '', html: '<div style="width:16px;height:16px;border-radius:50%;background:#08679f;border:3px solid #fff;box-shadow:0 0 0 6px rgba(8,103,159,.25)"></div>', iconSize: [16, 16], iconAnchor: [8, 8] });
 export const defaultCenter = (uniId) => getUniversity(uniId || CONFIG.defaultUniversityId).center;
 
 /**
@@ -60,7 +60,7 @@ export function MapView({ markers = [], center, zoom = 15, selectedId, onSelect,
     if (m?.position) map.current.flyTo(m.position, Math.max(map.current.getZoom(), 16), { duration: 0.6 });
   }, [selectedId]); // eslint-disable-line
 
-  return <div ref={el} className={clsx('z-0 h-80 w-full overflow-hidden rounded-2xl border border-line', className)} role="application" aria-label="Map" />;
+  return <div ref={el} className={clsx('z-0 h-80 w-full overflow-hidden rounded-lg border border-line', className)} role="application" aria-label="Map" />;
 }
 const esc = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -73,7 +73,7 @@ export function LocationPicker({ value, onChange, className, center }) {
     L.tileLayer(TILES, { attribution: ATTR, maxZoom: 19 }).addTo(map.current);
     const place = (ll) => {
       if (!marker.current) {
-        marker.current = L.marker(ll, { icon: pin('#f97316'), draggable: true }).addTo(map.current);
+        marker.current = L.marker(ll, { icon: pin('#08679f'), draggable: true }).addTo(map.current);
         marker.current.on('dragend', () => { const p = marker.current.getLatLng(); onChange([+p.lat.toFixed(6), +p.lng.toFixed(6)]); });
       } else marker.current.setLatLng(ll);
     };
@@ -88,8 +88,8 @@ export function LocationPicker({ value, onChange, className, center }) {
   const locate = () => navigator.geolocation?.getCurrentPosition((p) => { const ll = [+p.coords.latitude.toFixed(6), +p.coords.longitude.toFixed(6)]; map.current.setView(ll, 17); map.current._place(ll); onChange(ll); });
   return (
     <div className="relative">
-      <div ref={el} className={clsx('h-64 w-full overflow-hidden rounded-2xl border border-line', className)} />
-      <button type="button" onClick={locate} className="absolute right-3 top-3 z-[400] flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold shadow-card hover:bg-surface-2"><LocateFixed size={14} />My location</button>
+      <div ref={el} className={clsx('h-64 w-full overflow-hidden rounded-lg border border-line', className)} />
+      <button type="button" onClick={locate} className="absolute right-3 top-3 z-[400] flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-xs font-semibold hover:bg-surface-2"><LocateFixed size={14} />My location</button>
     </div>
   );
 }

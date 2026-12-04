@@ -8,7 +8,7 @@ import { EVENT_CATEGORIES } from '../../constants/enums';
 import { policy } from '../../constants/policy';
 import { useAuth } from '../../context/AuthContext';
 
-const GRID = 'grid gap-4 sm:grid-cols-2 lg:grid-cols-3';
+const GRID = 'grid gap-x-10 md:grid-cols-2';
 function MyRegistrations({ params, setParams, refreshKey }) {
   return <ResourceList fetcher={(q) => eventsApi.myRegistrations(q)} params={params} setParams={setParams} gridClass={GRID} refreshKey={refreshKey} hasFilters={false} limit={12}
     renderItem={(r) => <EventCard key={r.id} item={{ ...r.event, is_registered: true }} />} empty={{ icon: CalendarDays, title: 'No registrations yet', message: 'Events you register for will appear here.' }} />;

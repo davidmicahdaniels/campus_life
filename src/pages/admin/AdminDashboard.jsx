@@ -25,13 +25,13 @@ export default function AdminDashboard() {
         <Stat label="Pending verifications" value={t.pending_verifications} icon={FileCheck2} tone="warn" to="/admin/verifications" />
         <Stat label="Open reports" value={t.open_reports} icon={Flag} tone="bad" to="/admin/reports" />
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-3">
         {[[ShoppingBag, t.listings, 'Listings'], [CalendarDays, t.events, 'Events'], [MessagesSquare, t.posts, 'Posts'], [Building2, t.accommodations, 'Accommodation'], [GraduationCap, t.groups, 'Study groups'], [Store, t.vendors, 'Businesses']].map(([I, n, l]) => (
-          <Card key={l} className="flex items-center gap-3 p-3.5"><I size={18} className="text-subtle" /><div><p className="text-lg font-bold leading-none">{n}</p><p className="text-xs text-muted">{l}</p></div></Card>))}
+          <div key={l} className="flex items-baseline gap-2"><p className="text-lg font-bold">{n}</p><p className="text-sm text-muted">{l}</p></div>))}
       </div>
       <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card className="p-5 xl:col-span-2"><h2 className="mb-4 text-lg font-bold">Activity · last 14 days</h2>
-          <LineChart series={[{ name: 'New users', color: 'var(--brand)', data: d.activity.users }, { name: 'Posts', color: 'var(--accent)', data: d.activity.posts }, { name: 'Listings', color: 'var(--ok)', data: d.activity.listings }, { name: 'Event sign-ups', color: 'var(--info)', data: d.activity.registrations }]} /></Card>
+          <LineChart series={[{ name: 'New users', color: 'var(--brand)', data: d.activity.users }, { name: 'Posts', color: 'var(--fg)', data: d.activity.posts }, { name: 'Listings', color: '#5aa6cf', data: d.activity.listings }, { name: 'Event sign-ups', color: 'var(--fg-subtle)', data: d.activity.registrations }]} /></Card>
         <Card className="p-5"><h2 className="mb-4 text-lg font-bold">Content by type</h2><BarList items={d.content_breakdown} /><p className="mt-5 flex items-center gap-2 text-xs text-subtle"><Handshake size={14} />{t.organizations} organizations · {t.opportunities} opportunities</p></Card>
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">

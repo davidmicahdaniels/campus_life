@@ -16,17 +16,16 @@ const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good mor
 function VerificationCard({ status, note }) {
   const cfg = {
     approved: null,
-    pending: { icon: Clock, tone: 'bg-warn-soft text-warn', title: 'Verification under review', text: 'An administrator is reviewing your document. We’ll notify you as soon as there’s a decision.', cta: 'View status' },
-    rejected: { icon: XCircle, tone: 'bg-bad-soft text-bad', title: 'Verification needs attention', text: note || 'Your last submission was not accepted. Please upload a clearer document.', cta: 'Resubmit' },
-    none: { icon: ShieldCheck, tone: 'bg-brand-soft text-brand', title: 'Get verified', text: 'Verified students can register for events, post in the community and list items. Upload your student ID or admission letter.', cta: 'Start verification' },
+    pending: { icon: Clock, tone: 'border-warn text-warn', title: 'Verification under review', text: 'An administrator is reviewing your document. We’ll notify you as soon as there’s a decision.', cta: 'View status' },
+    rejected: { icon: XCircle, tone: 'border-bad text-bad', title: 'Verification needs attention', text: note || 'Your last submission was not accepted. Please upload a clearer document.', cta: 'Resubmit' },
+    none: { icon: ShieldCheck, tone: 'border-brand text-brand', title: 'Get verified', text: 'Verified students can register for events, post in the community and list items. Upload your student ID or admission letter.', cta: 'Start verification' },
   }[status];
   if (!cfg) return null;
   return (
-    <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
-      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${cfg.tone}`}><cfg.icon size={24} /></span>
-      <div className="flex-1"><h3 className="font-bold">{cfg.title}</h3><p className="text-sm text-muted">{cfg.text}</p></div>
+    <div className={`flex flex-col gap-3 border-l-4 py-3 pl-4 sm:flex-row sm:items-center ${cfg.tone}`}>
+      <div className="flex-1"><h3 className="flex items-center gap-2 font-bold text-fg"><cfg.icon size={18} className="shrink-0" />{cfg.title}</h3><p className="mt-0.5 text-sm text-muted">{cfg.text}</p></div>
       <Button to="/verification" variant={status === 'pending' ? 'secondary' : 'primary'}>{cfg.cta}</Button>
-    </Card>
+    </div>
   );
 }
 
@@ -38,38 +37,40 @@ export default function Dashboard() {
   if (loading && !data) return <PageSkeleton />;
   const d = data;
   const actions = [
-    { to: '/marketplace?tab=browse', label: 'Marketplace', icon: ShoppingBag, c: 'bg-brand-soft text-brand' }, { to: '/events', label: 'Events', icon: CalendarDays, c: 'bg-accent-soft text-accent' },
-    { to: '/accommodation', label: 'Find a room', icon: Search, c: 'bg-info-soft text-info' }, { to: '/study-groups', label: 'Study groups', icon: GraduationCap, c: 'bg-ok-soft text-ok' },
-    { to: '/community', label: 'Community', icon: MessagesSquare, c: 'bg-warn-soft text-warn' }, { to: '/roommates', label: 'Roommates', icon: Users, c: 'bg-bad-soft text-bad' },
+    { to: '/marketplace?tab=browse', label: 'Marketplace', icon: ShoppingBag }, { to: '/events', label: 'Events', icon: CalendarDays },
+    { to: '/accommodation', label: 'Find a room', icon: Search }, { to: '/study-groups', label: 'Study groups', icon: GraduationCap },
+    { to: '/community', label: 'Community', icon: MessagesSquare }, { to: '/roommates', label: 'Roommates', icon: Users },
   ];
   return (
     <div className="space-y-8">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-orange-500 p-6 text-white shadow-pop sm:p-8">
-        <div className="absolute -right-10 -top-10 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-        <p className="relative text-sm font-medium text-white/80">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1 className="relative mt-1 text-2xl font-extrabold sm:text-4xl">{greet()}, {user.full_name.split(' ')[0]} 👋</h1>
-        <p className="relative mt-2 max-w-xl text-white/85">{user.department} · {user.level === 'Postgraduate' ? user.level : `${user.level} Level`}. Here’s what’s happening around campus today.</p>
-        <div className="relative mt-5 flex flex-wrap gap-2"><Button to="/marketplace" variant="secondary" icon={Plus} size="sm">Sell something</Button><Button to="/community" variant="secondary" size="sm" icon={MessageCircle}>Post to community</Button></div>
-      </div>
+      <header className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-medium text-subtle">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{greet()}, {user.full_name.split(' ')[0]}</h1>
+          <p className="mt-1.5 max-w-xl text-muted">{user.department} · {user.level === 'Postgraduate' ? user.level : `${user.level} Level`}. Here’s what’s happening around campus today.</p>
+        </div>
+        <div className="flex flex-wrap gap-2"><Button to="/marketplace" icon={Plus}>Sell something</Button><Button to="/community" variant="secondary" icon={MessageCircle}>Post to community</Button></div>
+      </header>
 
       <VerificationCard status={d.verification_status} note={null} />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-        <Stat label="Events registered" value={d.summary.registered_events} icon={CalendarDays} tone="accent" to="/events?tab=registered" />
-        <Stat label="My active listings" value={d.summary.my_listings} icon={ShoppingBag} to="/marketplace?tab=mine" />
-        <Stat label="Study groups" value={d.summary.study_groups} icon={GraduationCap} tone="ok" to="/study-groups?tab=mine" />
-        <Stat label="Organizations" value={d.summary.organizations} icon={Handshake} tone="info" to="/organizations?tab=mine" />
-        <Stat label="Unread alerts" value={unread} icon={Bell} tone="warn" to="/notifications" />
+      <div className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+        <Stat label="Events registered" value={d.summary.registered_events}  to="/events?tab=registered" />
+        <Stat label="My active listings" value={d.summary.my_listings} to="/marketplace?tab=mine" />
+        <Stat label="Study groups" value={d.summary.study_groups}  to="/study-groups?tab=mine" />
+        <Stat label="Organizations" value={d.summary.organizations}  to="/organizations?tab=mine" />
+        <Stat label="Unread alerts" value={unread}  to="/notifications" />
       </div>
 
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-        {actions.map((a) => <Link key={a.to} to={a.to} className="flex flex-col items-center gap-2 rounded-2xl border border-line bg-surface p-3 text-center text-xs font-semibold shadow-card transition hover:-translate-y-0.5 hover:border-brand/40"><span className={`flex h-10 w-10 items-center justify-center rounded-xl ${a.c}`}><a.icon size={20} /></span>{a.label}</Link>)}
-      </div>
+      <nav aria-label="Quick links" className="no-scrollbar -mx-4 flex items-center gap-1 overflow-x-auto border-y border-line px-4 py-2 text-sm sm:mx-0 sm:px-0">
+        <span className="mr-2 shrink-0 font-semibold text-subtle">Go to</span>
+        {actions.map((a) => <Link key={a.to} to={a.to} className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md px-3 font-semibold text-brand hover:bg-brand-soft"><a.icon size={16} />{a.label}</Link>)}
+      </nav>
 
       <div className="grid gap-8 xl:grid-cols-3">
         <div className="space-y-8 xl:col-span-2">
           <Section title="Announcements" action={<Link to="/announcements" className="flex items-center gap-1 text-sm font-semibold text-brand">All <ArrowRight size={15} /></Link>}>
-            <div className="grid gap-3">{d.announcements.length ? d.announcements.map((a) => <AnnouncementCard key={a.id} item={a} />) : <p className="text-sm text-muted">No announcements right now.</p>}</div>
+            <div className="grid">{d.announcements.length ? d.announcements.map((a) => <AnnouncementCard key={a.id} item={a} />) : <p className="text-sm text-muted">No announcements right now.</p>}</div>
           </Section>
           <Section title="Upcoming events" action={<Link to="/events" className="flex items-center gap-1 text-sm font-semibold text-brand">Browse <ArrowRight size={15} /></Link>}>
             {d.upcoming_events.length ? <div className="grid gap-4 sm:grid-cols-2">{d.upcoming_events.slice(0, 4).map((e) => <EventCard key={e.id} item={e} />)}</div> : <p className="text-sm text-muted">No upcoming events.</p>}
@@ -80,7 +81,7 @@ export default function Dashboard() {
         </div>
         <div className="space-y-8">
           <Section title="Closing soon" action={<Link to="/opportunities" className="flex items-center gap-1 text-sm font-semibold text-brand">More <ArrowRight size={15} /></Link>}>
-            <div className="space-y-3">{d.opportunities.map((o) => <OpportunityCard key={o.id} item={o} compact />)}</div>
+            <div>{d.opportunities.map((o) => <OpportunityCard key={o.id} item={o} compact />)}</div>
           </Section>
           <Section title="From the community" action={<Link to="/community" className="flex items-center gap-1 text-sm font-semibold text-brand">Feed <ArrowRight size={15} /></Link>}>
             <div className="space-y-3">

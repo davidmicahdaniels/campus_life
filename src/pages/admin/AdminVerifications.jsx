@@ -32,16 +32,16 @@ function Review({ id, onClose, onChanged }) {
       {error ? <ErrorState error={error} onRetry={reload} /> : loading || !v ? <Skeleton className="h-80" /> : (
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-3"><PersonChip person={v.student} link={false} size="lg" sub={v.student.email} /><StatusBadge status={v.status} /></div>
-          <div className="grid gap-x-4 rounded-2xl bg-surface-2 px-4 py-2 sm:grid-cols-2"><KV label="Department">{v.student.department}</KV><KV label="Faculty">{v.student.faculty}</KV><KV label="Phone">{v.student.phone}</KV><KV label="Submitted">{fmtDateTime(v.created_at)}</KV></div>
+          <div className="grid gap-x-4 rounded-lg bg-surface-2 px-4 py-2 sm:grid-cols-2"><KV label="Department">{v.student.department}</KV><KV label="Faculty">{v.student.faculty}</KV><KV label="Phone">{v.student.phone}</KV><KV label="Submitted">{fmtDateTime(v.created_at)}</KV></div>
           <div><p className="mb-2 text-sm font-semibold">Submitted document <span className="font-normal text-subtle">(private · expires in 5 min)</span></p>
-            {url === null ? <Skeleton className="h-56" /> : !url ? <p className="rounded-xl bg-bad-soft p-4 text-sm text-bad">Could not load the document.</p> : isPdfPath(v.document_path) ? <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl border border-line p-4 font-semibold text-brand"><FileText size={22} />Open PDF in new tab<ExternalLink size={15} /></a>
-              : <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-2xl border border-line bg-surface-2"><img src={url} alt="Verification document" className="max-h-96 w-full object-contain" /></a>}</div>
+            {url === null ? <Skeleton className="h-56" /> : !url ? <p className="rounded-md bg-bad-soft p-4 text-sm text-bad">Could not load the document.</p> : isPdfPath(v.document_path) ? <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-lg border border-line p-4 font-semibold text-brand"><FileText size={22} />Open PDF in new tab<ExternalLink size={15} /></a>
+              : <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-line bg-surface-2"><img src={url} alt="Verification document" className="max-h-96 w-full object-contain" /></a>}</div>
           {v.status === 'pending' ? (
             <div className="space-y-3 border-t border-line pt-4">
               <Textarea label="Note to student" hint="Required when rejecting; optional when approving." rows={3} maxLength={500} value={note} onChange={(e) => { setNote(e.target.value); setErr(''); }} error={err} placeholder="e.g. The photo is blurry — please upload a clearer scan." />
               <div className="flex gap-2"><Button variant="success" icon={CheckCircle2} className="flex-1" loading={busy === 'approved'} onClick={() => decide('approved')}>Approve</Button><Button variant="danger" icon={XCircle} className="flex-1" loading={busy === 'rejected'} onClick={() => decide('rejected')}>Reject</Button></div>
             </div>
-          ) : <div className="rounded-2xl border border-line p-4 text-sm"><p className="font-semibold">Reviewed by {v.reviewer?.full_name || 'an administrator'}</p><p className="text-muted">{fmtDateTime(v.reviewed_at)}</p>{v.review_note && <p className="mt-2 rounded-xl bg-surface-2 p-3">{v.review_note}</p>}</div>}
+          ) : <div className="rounded-lg border border-line p-4 text-sm"><p className="font-semibold">Reviewed by {v.reviewer?.full_name || 'an administrator'}</p><p className="text-muted">{fmtDateTime(v.reviewed_at)}</p>{v.review_note && <p className="mt-2 rounded-md bg-surface-2 p-3">{v.review_note}</p>}</div>}
         </div>)}
     </Drawer>
   );

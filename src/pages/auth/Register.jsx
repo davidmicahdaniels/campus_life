@@ -39,7 +39,7 @@ export default function Register() {
   return (
     <AuthLayout title="Create your account" subtitle="Join your campus community in under a minute." footer={<>Already have an account? <Link to="/login" className="font-semibold text-brand hover:underline">Sign in</Link></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        {err && <div className="flex items-start gap-2 rounded-xl bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" />{err}</div>}
+        {err && <div className="flex items-start gap-2 rounded-md bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" />{err}</div>}
         <Input label="Full name" icon={User} autoComplete="name" placeholder="Amara Okafor" value={f.full_name} onChange={set('full_name')} error={fe.full_name} required />
         <Input label="Email" type="email" icon={Mail} autoComplete="email" placeholder="you@university.edu" value={f.email} onChange={set('email')} error={fe.email} required hint="Use your university email if you have one." />
         <div>

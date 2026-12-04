@@ -67,7 +67,7 @@ export default function FormBuilder({ fields, initial = {}, onSubmit, submitLabe
     const common = { label: f.label, required: typeof f.required === 'function' ? f.required(values) : f.required, hint: f.hint, error: errors[f.name] };
     const wrap = (node) => <div key={f.name} id={`${id}-${f.name}`} className={f.half ? 'sm:col-span-1' : 'sm:col-span-2'}>{node}</div>;
     switch (f.type) {
-      case 'section': return <div key={f.label} className="sm:col-span-2"><h3 className="border-b border-line pb-1.5 pt-2 text-sm font-bold uppercase tracking-wide text-subtle">{f.label}</h3></div>;
+      case 'section': return <div key={f.label} className="sm:col-span-2"><h3 className="border-b border-line pb-1.5 pt-2 text-sm font-bold text-subtle">{f.label}</h3></div>;
       case 'textarea': return wrap(<Textarea {...common} rows={f.rows || 4} maxLength={f.max} placeholder={f.placeholder} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} />);
       case 'select': return wrap(<Select {...common} options={f.options} placeholder={f.placeholder ?? 'Select…'} value={values[f.name]} onChange={(e) => set(f.name, e.target.value)} />);
       case 'checkbox': return wrap(<Checkbox label={f.label} error={errors[f.name]} checked={values[f.name]} onChange={(v) => set(f.name, v)} />);
@@ -86,7 +86,7 @@ export default function FormBuilder({ fields, initial = {}, onSubmit, submitLabe
 
   return (
     <form onSubmit={submit} noValidate id={id}>
-      {formError && <div className="mb-4 flex items-start gap-2 rounded-xl bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" /><span>{formError}</span></div>}
+      {formError && <div className="mb-4 flex items-start gap-2 rounded-md bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" /><span>{formError}</span></div>}
       <div className="grid grid-cols-1 gap-x-4 gap-y-4 sm:grid-cols-2">{fields.map(render)}</div>
       {!bare && (
         <div className="mt-6 flex flex-col-reverse items-stretch justify-end gap-2 sm:flex-row sm:items-center">
@@ -112,8 +112,8 @@ function TagsInput({ label, hint, error, value = [], onChange, placeholder = 'Ty
   const add = () => { const t = text.trim(); if (t && !value.includes(t)) onChange([...value, t]); setText(''); };
   return (
     <FieldWrap label={label} hint={hint} error={error}>
-      <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-line bg-surface p-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25">
-        {value.map((t) => <span key={t} className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand">{t}<button type="button" onClick={() => onChange(value.filter((x) => x !== t))} aria-label={`Remove ${t}`}><X size={12} /></button></span>)}
+      <div className="flex flex-wrap items-center gap-1.5 rounded-md border border-line bg-surface p-2 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25">
+        {value.map((t) => <span key={t} className="inline-flex items-center gap-1 rounded bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand">{t}<button type="button" onClick={() => onChange(value.filter((x) => x !== t))} aria-label={`Remove ${t}`}><X size={12} /></button></span>)}
         <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); add(); } else if (e.key === 'Backspace' && !text && value.length) onChange(value.slice(0, -1)); }} onBlur={add} placeholder={value.length ? '' : placeholder} className="h-7 min-w-[8rem] flex-1 bg-transparent px-1.5 text-sm outline-none placeholder:text-subtle" />
       </div>
     </FieldWrap>
@@ -125,7 +125,7 @@ function HoursEditor({ label, value = {}, onChange }) {
   const setDay = (k, v) => onChange({ ...value, [k]: v });
   return (
     <FieldWrap label={label} hint="Times use the 24-hour clock. Toggle a day off to mark it closed.">
-      <div className="divide-y divide-line rounded-xl border border-line">
+      <div className="divide-y divide-line rounded-md border border-line">
         {WEEKDAYS.map(({ key, label: l }) => {
           const open = get(key) !== 'closed'; const [o, c] = open ? get(key).split('-') : ['08:00', '18:00'];
           return (

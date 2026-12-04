@@ -20,7 +20,7 @@ export default function ForgotPassword() {
   return (
     <AuthLayout title={sent ? 'Check your email' : 'Forgot password?'} subtitle={sent ? undefined : 'Enter your email and we’ll send a reset link.'} footer={<Link to="/login" className="font-semibold text-brand hover:underline">← Back to sign in</Link>}>
       {sent ? (
-        <div className="text-center"><span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-ok-soft text-ok"><MailCheck size={32} /></span>
+        <div className="text-center"><MailCheck size={32} className="shrink-0 text-ok mx-auto mb-4" />
           <p className="text-muted">If an account exists for <b className="text-fg">{email}</b>, a password reset link is on its way.</p>
           {authProvider === 'mock' && <Button className="mt-5 w-full" onClick={() => nav('/reset-password')}>Demo: open the reset link</Button>}</div>
       ) : (

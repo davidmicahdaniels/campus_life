@@ -31,13 +31,13 @@ export default function UserLayout() {
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-surface/85 px-3 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-surface px-3 sm:px-6">
           <IconButton icon={Menu} label="Open menu" className="lg:hidden" onClick={() => setDrawer(true)} />
           <Link to="/" className="lg:hidden" aria-label="Home"><Logo compact /></Link>
           <div className="flex-1" />
           <ThemeToggle className="hidden sm:inline-flex" />
-          <Link to="/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`} className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl text-muted hover:bg-surface-2 hover:text-fg">
-            <Bell size={20} />{unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-accent px-1 text-[10px] font-bold text-white ring-2 ring-surface">{unread > 99 ? '99+' : unread}</span>}
+          <Link to="/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`} className="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg">
+            <Bell size={20} />{unread > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white ring-2 ring-surface">{unread > 99 ? '99+' : unread}</span>}
           </Link>
           <UserMenu />
         </header>
@@ -54,11 +54,11 @@ export default function UserLayout() {
       </div>
 
       {/* mobile bottom tabs */}
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface/95 backdrop-blur-md safe-b lg:hidden" aria-label="Quick navigation">
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-surface safe-b lg:hidden" aria-label="Quick navigation">
         {USER_TABS.map((t) => (
           <NavLink key={t.to} to={t.to} end={t.end} className={({ isActive }) => clsx('relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold', isActive ? 'text-brand' : 'text-subtle')}>
             <t.icon size={22} />{t.label}
-            {t.to === '/messages' && unreadMessages > 0 && <span className="absolute right-[28%] top-1 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-surface" />}
+            {t.to === '/messages' && unreadMessages > 0 && <span className="absolute right-[28%] top-1 h-2.5 w-2.5 rounded-full bg-brand ring-2 ring-surface" />}
           </NavLink>
         ))}
         <button onClick={() => setDrawer(true)} className="flex flex-col items-center gap-0.5 py-2 text-[11px] font-semibold text-subtle"><MoreHorizontal size={22} />More</button>

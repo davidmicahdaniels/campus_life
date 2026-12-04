@@ -60,8 +60,6 @@ export function downloadCsv(filename, rows) {
 }
 
 const hash = (s = '') => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
-const PALETTE = [['#6366f1', '#a855f7'], ['#f97316', '#ec4899'], ['#0ea5e9', '#6366f1'], ['#10b981', '#0ea5e9'], ['#f59e0b', '#ef4444'], ['#14b8a6', '#84cc16'], ['#8b5cf6', '#ec4899']];
-export const gradientFor = (seed) => {
-  const [a, b] = PALETTE[hash(seed) % PALETTE.length];
-  return `linear-gradient(135deg, ${a}, ${b})`;
-};
+// Avatars use a small set of brand-family solids (no gradients, no rainbow).
+const PALETTE = ['#08679f', '#0b4f78', '#2a7f9e', '#3d5a6c', '#1c6b6f', '#4a5f8f'];
+export const solidFor = (seed) => PALETTE[hash(seed) % PALETTE.length];

@@ -25,7 +25,7 @@ export default function ResetPassword() {
   return (
     <AuthLayout title="Choose a new password" subtitle="Pick something strong you haven’t used before." footer={<Link to="/login" className="font-semibold text-brand hover:underline">← Back to sign in</Link>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        {err && <p className="rounded-xl bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert">{err}</p>}
+        {err && <p className="rounded-md bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert">{err}</p>}
         <Input label="New password" type="password" icon={Lock} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={fe.password} />
         <Input label="Confirm new password" type="password" icon={Lock} autoComplete="new-password" value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} error={fe.confirm} />
         <Button type="submit" size="lg" className="w-full" loading={busy}>Update password</Button>

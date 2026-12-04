@@ -22,12 +22,12 @@ export default function AdminLogin() {
   return (
     <AuthLayout admin title="Admin console" subtitle="Restricted to platform administrators." footer={<Link to="/login" className="font-semibold text-brand hover:underline">← Back to Campus Life sign in</Link>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        {err && <div className="flex items-start gap-2 rounded-xl bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" />{err}</div>}
+        {err && <div className="flex items-start gap-2 rounded-md bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" />{err}</div>}
         <Input label="Admin email" type="email" icon={Mail} autoComplete="username" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
         <Input label="Password" type="password" icon={Lock} autoComplete="current-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         <Button type="submit" size="lg" icon={ShieldCheck} className="w-full" loading={busy}>Sign in to console</Button>
       </form>
-      {authProvider === 'mock' && <button type="button" onClick={() => setForm({ email: 'admin@campus.edu', password: DEMO_PASSWORD })} className="mt-6 w-full rounded-xl border border-dashed border-line bg-surface-2/60 p-3 text-left text-xs text-muted hover:border-brand"><b className="text-fg">Demo admin:</b> admin@campus.edu · {DEMO_PASSWORD} <span className="text-brand">(click to fill)</span></button>}
+      {authProvider === 'mock' && <button type="button" onClick={() => setForm({ email: 'admin@campus.edu', password: DEMO_PASSWORD })} className="mt-6 w-full rounded-md border border-dashed border-line bg-surface-2/60 p-3 text-left text-xs text-muted hover:border-brand"><b className="text-fg">Demo admin:</b> admin@campus.edu · {DEMO_PASSWORD} <span className="text-brand">(click to fill)</span></button>}
     </AuthLayout>
   );
 }

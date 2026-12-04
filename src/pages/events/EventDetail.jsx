@@ -64,11 +64,11 @@ export default function EventDetail() {
       <BackLink to="/events">Events</BackLink>
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <div className="relative overflow-hidden rounded-3xl"><Img path={e.image_path} seed={e.id} icon={CalendarDays} label={e.category} className="aspect-[16/8]" /><EventDateChip date={e.start_date} className="absolute left-4 top-4 !h-16 !w-16" />
+          <div className="relative overflow-hidden rounded-lg"><Img path={e.image_path} seed={e.id} icon={CalendarDays} label={e.category} className="aspect-[16/8]" /><EventDateChip date={e.start_date} className="absolute left-4 top-4 !h-16 !w-16" />
             <div className="absolute right-4 top-4 flex gap-2">{e.status !== 'published' && <StatusBadge status={e.status} />}{ended && <Badge>Ended</Badge>}</div></div>
           <Card className="p-5 sm:p-7">
             {e.category && <Badge tone="accent">{e.category}</Badge>}
-            <h1 className="mt-2 text-2xl font-extrabold sm:text-3xl">{e.title}</h1>
+            <h1 className="mt-2 text-2xl font-bold sm:text-3xl">{e.title}</h1>
             <div className="mt-4 grid gap-x-6 sm:grid-cols-2"><KV icon={Clock} label="Starts">{fmtDateTime(e.start_date)}</KV><KV icon={Clock} label="Ends">{fmtDateTime(e.end_date)}</KV><KV icon={MapPin} label="Venue">{e.venue}</KV><KV icon={Users} label="Going">{e.registered_count}{e.capacity ? ` of ${e.capacity}` : ''} students</KV></div>
             <h2 className="mb-2 mt-5 text-lg font-bold">About this event</h2><p className="whitespace-pre-line leading-relaxed text-muted">{e.description}</p>
           </Card>
@@ -81,7 +81,7 @@ export default function EventDetail() {
             {pct !== null && <div><div className="mb-1.5 flex justify-between text-xs font-medium"><span>{e.registered_count} registered</span><span className="text-subtle">{e.spots_left} spots left</span></div><div className="h-2 overflow-hidden rounded-full bg-surface-3"><div className={`h-full rounded-full ${pct > 85 ? 'bg-bad' : 'bg-brand'}`} style={{ width: `${pct}%` }} /></div></div>}
             <div className="flex items-center justify-between border-t border-line pt-3"><Button variant="ghost" size="sm" icon={CalendarPlus} onClick={() => icsFor(e)}>Add to calendar</Button><ShareButton title={e.title} /></div>
           </Card>
-          <Card className="p-5"><p className="mb-3 text-xs font-bold uppercase tracking-wide text-subtle">Organizer</p><PersonChip person={e.organizer} size="lg" />{!organizer && <div className="mt-4 flex gap-2"><MessageButton userId={e.organizer_id} label="Contact" variant="secondary" className="flex-1" /><ReportButton contentType="event" contentId={e.id} variant="ghost" /></div>}</Card>
+          <Card className="p-5"><p className="mb-3 text-xs font-bold text-subtle">Organizer</p><PersonChip person={e.organizer} size="lg" />{!organizer && <div className="mt-4 flex gap-2"><MessageButton userId={e.organizer_id} label="Contact" variant="secondary" className="flex-1" /><ReportButton contentType="event" contentId={e.id} variant="ghost" /></div>}</Card>
           {manage && <OwnerPanel noun="event" fields={eventFields} initial={e} redirect="/events" title="Manage event" onSave={async (v) => { const r = await eventsApi.update(e.id, v); setData((d) => ({ ...d, ...r.data })); reload({ silent: true }); return r; }} onDelete={() => eventsApi.remove(e.id)} />}
         </aside>
       </div>

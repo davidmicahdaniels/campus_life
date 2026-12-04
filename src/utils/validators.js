@@ -31,7 +31,7 @@ export function validate(fields, values) {
 export const passwordIssues = (p = '') => {
   const out = [];
   if (p.length < 8) out.push('at least 8 characters');
-  if (!/[A-Z]/.test(p)) out.push('an uppercase letter');
+  if (!/[A-Z]/.test(p)) out.push('an letter');
   if (!/[a-z]/.test(p)) out.push('a lowercase letter');
   if (!/\d/.test(p)) out.push('a number');
   return out;

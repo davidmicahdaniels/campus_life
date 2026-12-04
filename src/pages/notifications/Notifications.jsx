@@ -43,9 +43,9 @@ export default function Notifications() {
               <Card className="divide-y divide-line overflow-hidden">
                 {data.map((n) => { const I = ICON[n.type] || Bell; return (
                   <button key={n.id} onClick={() => open(n)} className={clsx('flex w-full items-start gap-3.5 px-4 py-4 text-left transition hover:bg-surface-2 sm:px-5', !n.is_read && 'bg-brand-soft/40')}>
-                    <span className={clsx('mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl', n.is_read ? 'bg-surface-2 text-subtle' : 'bg-brand-soft text-brand')}><I size={19} /></span>
+                    <span className={clsx('mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-md', n.is_read ? 'bg-surface-2 text-subtle' : 'bg-brand-soft text-brand')}><I size={19} /></span>
                     <span className="min-w-0 flex-1"><span className={clsx('block text-sm', n.is_read ? 'font-medium' : 'font-bold')}>{n.title}</span><span className="mt-0.5 block line-clamp-2 text-sm text-muted">{n.message}</span><span className="mt-1 block text-xs text-subtle">{timeAgo(n.created_at)}</span></span>
-                    {!n.is_read && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-accent" aria-label="Unread" />}
+                    {!n.is_read && <span className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
                   </button>); })}
               </Card>
               <Pagination meta={meta} onPage={setPage} className="mt-6" />

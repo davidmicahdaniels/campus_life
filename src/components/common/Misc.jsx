@@ -15,7 +15,7 @@ import Img from './Img';
 
 export function ThemeToggle({ className, withLabel }) {
   const { isDark, toggle } = useTheme();
-  if (withLabel) return <button onClick={toggle} className={clsx('flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg', className)}>{isDark ? <Sun size={18} /> : <Moon size={18} />}{isDark ? 'Light mode' : 'Dark mode'}</button>;
+  if (withLabel) return <button onClick={toggle} className={clsx('flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium text-muted hover:bg-surface-2 hover:text-fg', className)}>{isDark ? <Sun size={18} /> : <Moon size={18} />}{isDark ? 'Light mode' : 'Dark mode'}</button>;
   return <IconButton icon={isDark ? Sun : Moon} label={isDark ? 'Switch to light mode' : 'Switch to dark mode'} onClick={toggle} className={className} />;
 }
 
@@ -60,11 +60,11 @@ export function ReportButton({ contentType, contentId, variant = 'ghost', size =
 export function Gallery({ images = [], alt, seed, icon, className }) {
   const [i, setI] = useState(0);
   const list = images.filter((p) => fileUrl(p));
-  if (!list.length) return <Img alt={alt} seed={seed || alt} icon={icon} label={alt} className={clsx('aspect-[16/10] rounded-2xl', className)} />;
+  if (!list.length) return <Img alt={alt} seed={seed || alt} icon={icon} label={alt} className={clsx('aspect-[16/10] rounded-lg', className)} />;
   const go = (d) => setI((x) => (x + d + list.length) % list.length);
   return (
     <div className={className}>
-      <div className="group relative aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-surface-2">
+      <div className="group relative aspect-[16/10] overflow-hidden rounded-lg border border-line bg-surface-2">
         <img src={fileUrl(list[i])} alt={`${alt} ${i + 1}`} className="h-full w-full object-cover" />
         {list.length > 1 && <>
           <button onClick={() => go(-1)} aria-label="Previous image" className="absolute left-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white hover:bg-black/75"><ChevronLeft size={20} /></button>

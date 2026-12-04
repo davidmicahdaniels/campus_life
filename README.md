@@ -33,3 +33,10 @@ Copy `.env.example` to `.env` to configure:
 ## Contract notes / assumptions
 
 Everything uses the documented `/api/v1` endpoints. Gaps in the spec were filled with minimal assumptions, isolated in the `*Api.js` files: study-group/organization membership approval, admin vendor-verification review, university list (`UNIVERSITIES` in `constants/config.js`), query params such as `owner_id`, `author_id`, `lat/lng/radius_km`, and embedded person objects (`seller`, `organizer`, `owner`, …) in responses. Adjust these in one place if the backend differs.
+
+## Design system
+
+- **Font:** Plus Jakarta Sans (400/500/600/700). Headings 24–30px, body 15px.
+- **Colour:** one brand blue `#08679f` on white and cool neutrals, deep ink text, functional status colours (green/amber/red). No gradients anywhere; dark mode uses a lightened blue on a deep blue-grey. All tokens live in `src/styles/index.css`.
+- **Surfaces:** flat, hairline borders, no card shadows or blur. Cards are used for media (listings, accommodation, food) and form panels; announcements, events, opportunities, services, groups and organisations are ruled list rows.
+- **Shape:** 6px controls, 8px panels, square-ish badges; avatars are the only circles.

@@ -24,7 +24,7 @@ export function FilterBar({ params, setParams, filters = [], searchPlaceholder, 
     <div className={clsx('mb-5 space-y-3', className)}>
       <div className="flex gap-2">
         {search && <SearchInput className="flex-1" value={text} onChange={setText} placeholder={searchPlaceholder} />}
-        {filters.length > 0 && <Button variant="secondary" className="relative sm:hidden" icon={SlidersHorizontal} onClick={() => setOpen((o) => !o)} aria-expanded={open}>Filters{active > 0 && <span className="ml-0.5 rounded-full bg-brand px-1.5 text-[11px] text-brand-fg">{active}</span>}</Button>}
+        {filters.length > 0 && <Button variant="secondary" className="relative sm:hidden" icon={SlidersHorizontal} onClick={() => setOpen((o) => !o)} aria-expanded={open}>Filters{active > 0 && <span className="ml-0.5 rounded bg-brand px-1.5 text-[11px] text-brand-fg">{active}</span>}</Button>}
         {extra}
       </div>
       {filters.length > 0 && (
@@ -56,7 +56,7 @@ export default function ResourceList({
   if (!items.length) return filtered ? <NoResults /> : (empty ? <EmptyState {...empty} /> : <EmptyState />);
   return (
     <div className={clsx(loading && 'opacity-60 transition-opacity')} aria-busy={loading}>
-      {renderBody ? renderBody({ items, meta, reload }) : <div className={layout === 'list' ? 'space-y-3' : gridClass}>{items.map((it) => renderItem(it, { reload }))}</div>}
+      {renderBody ? renderBody({ items, meta, reload }) : <div className={layout === 'list' ? '' : gridClass}>{items.map((it) => renderItem(it, { reload }))}</div>}
       {paginate && <Pagination meta={meta} onPage={(p) => { setParams({ page: p }, { resetPage: false }); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="mt-6" />}
     </div>
   );
