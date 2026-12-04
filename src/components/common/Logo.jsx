@@ -22,7 +22,7 @@ export default function Logo({ className, compact, light, sub }) {
     <span className={clsx('inline-flex items-center gap-2.5', className)}>
       <LogoMark inverted={light} />
       {!compact && (
-        <span className="leading-tight">
+        <span className="whitespace-nowrap leading-tight">
           <span className={clsx('block text-[17px] font-bold', light ? 'text-white' : 'text-fg')}>Campus Life</span>
           {sub && <span className={clsx('block text-xs font-medium', light ? 'text-white/70' : 'text-subtle')}>{sub}</span>}
         </span>

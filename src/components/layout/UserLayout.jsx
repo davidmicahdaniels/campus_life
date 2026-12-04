@@ -25,7 +25,7 @@ export default function UserLayout() {
     <div className="min-h-screen bg-bg">
       {/* desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-surface lg:flex">
-        <div className="flex h-16 items-center px-5"><Link to="/" aria-label="Campus Life home"><Logo /></Link></div>
+        <div className="flex h-16 items-center px-5"><Link to="/dashboard" aria-label="Campus Life home"><Logo /></Link></div>
         <div className="flex-1 overflow-y-auto px-3 py-3"><NavList items={nav} badges={{ messages: unreadMessages }} /></div>
         <p className="border-t border-line px-5 py-3 text-[11px] text-subtle">One Platform. Everything Campus.</p>
       </aside>
@@ -33,7 +33,7 @@ export default function UserLayout() {
       <div className="lg:pl-64">
         <header className="sticky top-0 z-20 flex h-16 items-center gap-2 border-b border-line bg-surface px-3 sm:px-6">
           <IconButton icon={Menu} label="Open menu" className="lg:hidden" onClick={() => setDrawer(true)} />
-          <Link to="/" className="lg:hidden" aria-label="Home"><Logo compact /></Link>
+          <Link to="/dashboard" className="lg:hidden" aria-label="Home"><Logo compact /></Link>
           <div className="flex-1" />
           <ThemeToggle className="hidden sm:inline-flex" />
           <Link to="/notifications" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`} className="relative inline-flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-surface-2 hover:text-fg">
