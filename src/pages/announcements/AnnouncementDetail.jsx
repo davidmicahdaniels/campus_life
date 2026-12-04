@@ -18,7 +18,7 @@ export default function AnnouncementDetail() {
   return (
     <div className="mx-auto max-w-3xl"><BackLink to="/announcements">All announcements</BackLink>
       <Card className="p-6 sm:p-8"><Badge tone={tone[a.priority]}>{labelOf(ANNOUNCEMENT_PRIORITY, a.priority)} priority</Badge>
-        <h1 className="mt-3 text-2xl font-extrabold sm:text-3xl">{a.title}</h1>
+        <h1 className="mt-3 text-2xl font-bold sm:text-3xl">{a.title}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted"><PersonChip person={a.author} size="sm" link={false} sub="Campus administration" /><span>· {fmtDateTime(a.published_at)}</span></div>
         <div className="mt-6 whitespace-pre-line leading-relaxed">{a.content}</div></Card>
     </div>

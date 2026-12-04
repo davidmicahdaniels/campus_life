@@ -25,16 +25,16 @@ export default function PublicProfile() {
   return (
     <div className="space-y-8">
       <div><BackLink to="/" />
-        <Card className="overflow-hidden"><div className="h-28 bg-gradient-to-r from-indigo-500 via-violet-500 to-orange-400 sm:h-36" />
+        <Card className="overflow-hidden"><div className="h-24 bg-brand sm:h-32" />
           <div className="px-5 pb-6 sm:px-8"><div className="-mt-12 flex flex-col gap-4 sm:-mt-14 sm:flex-row sm:items-end">
             <Avatar person={p} size="xl" className="!h-24 !w-24 ring-4 ring-surface sm:!h-28 sm:!w-28" />
-            <div className="flex-1"><h1 className="text-2xl font-extrabold">{p.full_name} {p.is_verified && <VerifiedMark className="!h-5 !w-5" />}</h1><p className="text-muted">{p.department}{p.level ? ` · ${p.level === 'Postgraduate' ? p.level : `${p.level} Level`}` : ''}</p>
+            <div className="flex-1"><h1 className="text-2xl font-bold">{p.full_name} {p.is_verified && <VerifiedMark className="!h-5 !w-5" />}</h1><p className="text-muted">{p.department}{p.level ? ` · ${p.level === 'Postgraduate' ? p.level : `${p.level} Level`}` : ''}</p>
               <div className="mt-2 flex flex-wrap gap-1.5">{p.roles.filter((r) => r !== 'student').map((r) => <Badge key={r} tone="info">{ROLE_LABELS[r]}</Badge>)}{p.status !== 'active' && <Badge tone="bad">{p.status}</Badge>}</div></div>
             <div className="flex gap-2">{me ? <Button to="/profile" variant="secondary">Edit profile</Button> : <><MessageButton userId={p.id} /><ReportButton contentType="user" contentId={p.id} variant="secondary" /></>}</div>
           </div>
           {p.bio && <p className="mt-5 max-w-2xl text-muted">{p.bio}</p>}
           <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted"><span className="flex items-center gap-1.5"><Building size={16} />{getUniversity(p.university_id).name}</span>{p.faculty && <span className="flex items-center gap-1.5"><GraduationCap size={16} />{p.faculty}</span>}<span className="flex items-center gap-1.5"><CalendarDays size={16} />Joined {fmtDate(p.created_at, { month: 'long', year: 'numeric' })}</span></div>
-          <div className="mt-5 grid max-w-md grid-cols-3 gap-3 text-center">{[[ShoppingBag, p.stats.listings, 'Listings'], [MessagesSquare, p.stats.posts, 'Posts'], [Users, p.stats.groups, 'Groups']].map(([I, n, l]) => <div key={l} className="rounded-xl bg-surface-2 py-3"><I size={16} className="mx-auto mb-1 text-brand" /><p className="text-lg font-bold leading-none">{n}</p><p className="text-xs text-muted">{l}</p></div>)}</div>
+          <div className="mt-5 grid max-w-md grid-cols-3 gap-3 text-center">{[[ShoppingBag, p.stats.listings, 'Listings'], [MessagesSquare, p.stats.posts, 'Posts'], [Users, p.stats.groups, 'Groups']].map(([I, n, l]) => <div key={l} className="rounded-md bg-surface-2 py-3"><I size={16} className="mx-auto mb-1 text-brand" /><p className="text-lg font-bold leading-none">{n}</p><p className="text-xs text-muted">{l}</p></div>)}</div>
           </div></Card>
       </div>
       <Section title="Active listings">{listings?.length ? <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{listings.map((l) => <ListingCard key={l.id} item={l} />)}</div> : <EmptyState compact icon={ShoppingBag} title="No active listings" />}</Section>

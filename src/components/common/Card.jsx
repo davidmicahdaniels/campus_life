@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom';
 import { BadgeCheck } from 'lucide-react';
-import { clsx, initials, gradientFor } from '../../utils/format';
+import { clsx, initials, solidFor } from '../../utils/format';
 import { fileUrl } from '../../services/supabase/storage';
 import { labelOf } from '../../constants/enums';
 
 export function Card({ className, children, hover, as: As = 'div', to, ...rest }) {
-  const cls = clsx('rounded-2xl border border-line bg-surface shadow-card', hover && 'transition hover:-translate-y-0.5 hover:border-brand/40 hover:shadow-pop', className);
+  const cls = clsx('rounded-lg border border-line bg-surface', hover && 'transition-colors hover:border-brand', className);
   if (to) return <Link to={to} className={clsx(cls, 'block')} {...rest}>{children}</Link>;
   return <As className={cls} {...rest}>{children}</As>;
 }
@@ -14,7 +14,7 @@ const TONES = {
   neutral: 'bg-surface-2 text-muted', brand: 'bg-brand-soft text-brand', ok: 'bg-ok-soft text-ok', warn: 'bg-warn-soft text-warn', bad: 'bg-bad-soft text-bad', info: 'bg-info-soft text-info', accent: 'bg-accent-soft text-accent',
 };
 export function Badge({ tone = 'neutral', icon: Icon, children, className }) {
-  return <span className={clsx('inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold', TONES[tone], className)}>{Icon && <Icon size={12} />}{children}</span>;
+  return <span className={clsx('inline-flex items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 text-xs font-semibold', TONES[tone], className)}>{Icon && <Icon size={12} />}{children}</span>;
 }
 
 const STATUS_TONE = {
@@ -29,7 +29,7 @@ export function Avatar({ person, name, path, size = 'md', className }) {
   const n = name || person?.full_name || '?';
   const src = fileUrl(path ?? person?.avatar_path);
   return (
-    <span className={clsx('inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-bold text-white', SIZES[size], className)} style={src ? undefined : { background: gradientFor(person?.id || n) }} aria-hidden={!src}>
+    <span className={clsx('inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full font-bold text-white', SIZES[size], className)} style={src ? undefined : { background: solidFor(person?.id || n) }} aria-hidden={!src}>
       {src ? <img src={src} alt={n} className="h-full w-full object-cover" /> : initials(n)}
     </span>
   );

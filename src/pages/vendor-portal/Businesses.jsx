@@ -16,7 +16,7 @@ export default function Businesses() {
     <>
       <PageHeader title="Campus businesses" subtitle="Shops and services run by students and local vendors." actions={<Button to="/vendor-portal" variant="secondary" icon={Store}>{hasRole('vendor') ? 'Vendor portal' : 'List my business'}</Button>} />
       <FilterBar params={params} setParams={setParams} searchPlaceholder="Search businesses…" filters={[{ name: 'category', label: 'Category', options: VENDOR_CATEGORIES }, { name: 'verified', label: 'Verification', options: [{ value: 'true', label: 'Verified only' }], placeholder: 'Any' }]} />
-      <ResourceList fetcher={vendorsApi.list} params={params} setParams={setParams} gridClass="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" renderItem={(v) => <BusinessCard key={v.id} item={v} />} empty={{ icon: Store, title: 'No businesses listed yet', message: 'Vendors can create a profile from the vendor portal.' }} />
+      <ResourceList fetcher={vendorsApi.list} params={params} setParams={setParams} gridClass="grid gap-x-10 md:grid-cols-2" renderItem={(v) => <BusinessCard key={v.id} item={v} />} empty={{ icon: Store, title: 'No businesses listed yet', message: 'Vendors can create a profile from the vendor portal.' }} />
     </>
   );
 }

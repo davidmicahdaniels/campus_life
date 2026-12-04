@@ -30,7 +30,7 @@ export default function Settings() {
       <div className="mx-auto max-w-3xl space-y-8">
         <Section title="Appearance"><Card className="p-5">
           <div className="mb-3 flex items-center gap-2 text-sm font-semibold"><Palette size={17} />Theme</div>
-          <div className="grid grid-cols-2 gap-3">{[['light', Sun, 'Light'], ['dark', Moon, 'Dark']].map(([v, I, l]) => <button key={v} onClick={() => setTheme(v)} aria-pressed={theme === v} className={clsx('flex items-center justify-center gap-2 rounded-xl border-2 py-4 font-semibold transition', theme === v ? 'border-brand bg-brand-soft text-brand' : 'border-line text-muted hover:border-brand/40')}><I size={20} />{l}</button>)}</div>
+          <div className="grid grid-cols-2 gap-3">{[['light', Sun, 'Light'], ['dark', Moon, 'Dark']].map(([v, I, l]) => <button key={v} onClick={() => setTheme(v)} aria-pressed={theme === v} className={clsx('flex items-center justify-center gap-2 rounded-md border-2 py-4 font-semibold transition', theme === v ? 'border-brand bg-brand-soft text-brand' : 'border-line text-muted hover:border-brand/40')}><I size={20} />{l}</button>)}</div>
         </Card></Section>
         <Section title="Notification preferences" action={<Bell size={18} className="text-subtle" />}><NotificationPrefs /></Section>
         <Section title="Account"><Card className="divide-y divide-line">

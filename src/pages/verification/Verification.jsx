@@ -19,7 +19,7 @@ function DocPreview({ path }) {
   const [url, setUrl] = useState(null);
   useEffect(() => { let on = true; signedUrl(path).then((u) => on && setUrl(u)).catch(() => {}); return () => { on = false; }; }, [path]);
   if (!url) return <div className="skeleton h-40 w-full" />;
-  return isPdfPath(path) ? <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-xl border border-line p-3 text-sm font-semibold text-brand"><FileText size={18} />Open submitted PDF</a> : <img src={url} alt="Submitted document" className="max-h-56 rounded-xl border border-line object-contain" />;
+  return isPdfPath(path) ? <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-md border border-line p-3 text-sm font-semibold text-brand"><FileText size={18} />Open submitted PDF</a> : <img src={url} alt="Submitted document" className="max-h-56 rounded-md border border-line object-contain" />;
 }
 
 export default function Verification() {
@@ -48,13 +48,13 @@ export default function Verification() {
       <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           <Card className="p-6">
-            <div className="flex items-start gap-4"><span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${hero.tone}`}><hero.icon size={28} /></span><div><h2 className="text-xl font-bold">{hero.title}</h2><p className="mt-1 text-muted">{hero.text}</p></div></div>
+            <div className="flex items-start gap-4"><span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-lg ${hero.tone}`}><hero.icon size={28} /></span><div><h2 className="text-xl font-bold">{hero.title}</h2><p className="mt-1 text-muted">{hero.text}</p></div></div>
             {request && status !== 'none' && (
-              <div className="mt-5 space-y-3 rounded-2xl bg-surface-2 p-4 text-sm">
+              <div className="mt-5 space-y-3 rounded-lg bg-surface-2 p-4 text-sm">
                 <div className="flex items-center justify-between"><span className="text-muted">Latest submission</span><StatusBadge status={request.status} /></div>
                 <p className="text-muted">Submitted {fmtDateTime(request.created_at)}</p>
                 {request.reviewed_at && <p className="text-muted">Reviewed {fmtDateTime(request.reviewed_at)}</p>}
-                {request.review_note && <div className={`rounded-xl p-3 ${status === 'rejected' ? 'bg-bad-soft text-bad' : 'bg-surface text-fg'}`}><p className="text-xs font-bold uppercase tracking-wide opacity-70">Reviewer note</p><p className="mt-0.5">{request.review_note}</p></div>}
+                {request.review_note && <div className={`rounded-md p-3 ${status === 'rejected' ? 'bg-bad-soft text-bad' : 'bg-surface text-fg'}`}><p className="text-xs font-bold opacity-70">Reviewer note</p><p className="mt-0.5">{request.review_note}</p></div>}
                 <DocPreview path={request.document_path} />
               </div>
             )}
@@ -68,7 +68,7 @@ export default function Verification() {
           )}
         </div>
         <div className="space-y-6 lg:col-span-2">
-          <Card className="p-5"><h3 className="mb-3 font-bold">Accepted documents</h3><ul className="space-y-3">{EVIDENCE.map(([I, t, d]) => <li key={t} className="flex gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand"><I size={18} /></span><div><p className="text-sm font-semibold">{t}</p><p className="text-xs text-muted">{d}</p></div></li>)}</ul></Card>
+          <Card className="p-5"><h3 className="mb-3 font-bold">Accepted documents</h3><ul className="space-y-3">{EVIDENCE.map(([I, t, d]) => <li key={t} className="flex gap-3"><I size={18} className="shrink-0 text-brand" /><div><p className="text-sm font-semibold">{t}</p><p className="text-xs text-muted">{d}</p></div></li>)}</ul></Card>
           {history.length > 1 && <Card className="p-5"><h3 className="mb-3 font-bold">History</h3><ul className="space-y-2.5">{history.map((h) => <li key={h.id} className="flex items-center justify-between text-sm"><span className="text-muted">{fmtDateTime(h.created_at)}</span><StatusBadge status={h.status} /></li>)}</ul></Card>}
         </div>
       </div>

@@ -25,7 +25,7 @@ export function ToastProvider({ children }) {
         {items.map((t) => {
           const Icon = ICONS[t.type];
           return (
-            <div key={t.id} className="pop-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-line bg-surface p-3.5 shadow-pop">
+            <div key={t.id} className="pop-in pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-md border border-line bg-surface p-3.5 shadow-pop">
               <Icon size={20} className={`mt-0.5 shrink-0 ${TONES[t.type]}`} />
               <div className="min-w-0 flex-1 text-sm">
                 {t.title && <p className="font-semibold">{t.title}</p>}

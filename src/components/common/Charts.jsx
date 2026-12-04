@@ -19,14 +19,14 @@ export function LineChart({ series, className }) {
         {series[0]?.data.map((d, i) => (i % Math.ceil(n / 7) === 0 || i === n - 1) && <text key={d.date} x={x(i)} y={H - 6} textAnchor="middle" fontSize="10" fill="var(--fg-subtle)">{d.date.slice(5)}</text>)}
         {series.map((s) => (
           <g key={s.name}>
-            <path d={`${path(s.data)} L${x(n - 1)},${y(0)} L${x(0)},${y(0)} Z`} fill={s.color} opacity=".08" />
-            <path d={path(s.data)} fill="none" stroke={s.color} strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+            
+            <path d={path(s.data)} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
             {s.data.map((d, i) => hover === i && <circle key={i} cx={x(i)} cy={y(d.count)} r="4.5" fill={s.color} stroke="var(--surface)" strokeWidth="2" />)}
           </g>
         ))}
         {Array.from({ length: n }, (_, i) => <rect key={i} x={x(i) - (W - P.l - P.r) / n / 2} y={P.t} width={(W - P.l - P.r) / n} height={H - P.t - P.b} fill="transparent" onMouseEnter={() => setHover(i)} onTouchStart={() => setHover(i)} />)}
       </svg>
-      {hover !== null && <div className="pointer-events-none absolute right-2 top-0 rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-pop"><p className="mb-1 font-semibold">{series[0].data[hover].date}</p>{series.map((s) => <p key={s.name} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: s.color }} />{s.name}: <b>{s.data[hover].count}</b></p>)}</div>}
+      {hover !== null && <div className="pointer-events-none absolute right-2 top-0 rounded-md border border-line bg-surface px-3 py-2 text-xs shadow-pop"><p className="mb-1 font-semibold">{series[0].data[hover].date}</p>{series.map((s) => <p key={s.name} className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ background: s.color }} />{s.name}: <b>{s.data[hover].count}</b></p>)}</div>}
       <div className="mt-2 flex flex-wrap justify-center gap-4 text-xs text-muted">{series.map((s) => <span key={s.name} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{s.name}</span>)}</div>
     </div>
   );

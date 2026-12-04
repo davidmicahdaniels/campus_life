@@ -32,15 +32,15 @@ export function ImageUploader({ bucket, value, onChange, max = 1, label, hint, e
       {label && <p className="mb-1.5 text-sm font-semibold">{label}</p>}
       <div className={clsx('grid gap-3', max === 1 ? 'grid-cols-1' : 'grid-cols-3 sm:grid-cols-4')}>
         {list.map((p) => (
-          <div key={p} className={clsx('group relative overflow-hidden border border-line bg-surface-2', shape === 'round' ? 'h-28 w-28 rounded-full' : max === 1 ? 'h-40 w-full rounded-2xl sm:w-72' : 'aspect-square rounded-xl')}>
+          <div key={p} className={clsx('group relative overflow-hidden border border-line bg-surface-2', shape === 'round' ? 'h-28 w-28 rounded-full' : max === 1 ? 'h-40 w-full rounded-lg sm:w-72' : 'aspect-square rounded-md')}>
             <img src={fileUrl(p)} alt="" className="h-full w-full object-cover" />
             <button type="button" onClick={() => emit(list.filter((x) => x !== p))} aria-label="Remove image" className="absolute right-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white opacity-100 transition hover:bg-bad sm:opacity-0 sm:group-hover:opacity-100"><X size={14} /></button>
           </div>
         ))}
-        {Array.from({ length: busy }, (_, i) => <div key={`b${i}`} className={clsx('flex items-center justify-center border border-dashed border-line bg-surface-2', max === 1 ? 'h-40 w-full rounded-2xl sm:w-72' : 'aspect-square rounded-xl')}><Loader2 className="animate-spin text-brand" /></div>)}
+        {Array.from({ length: busy }, (_, i) => <div key={`b${i}`} className={clsx('flex items-center justify-center border border-dashed border-line bg-surface-2', max === 1 ? 'h-40 w-full rounded-lg sm:w-72' : 'aspect-square rounded-md')}><Loader2 className="animate-spin text-brand" /></div>)}
         {(max === 1 ? !list.length && !busy : list.length + busy < max) && (
           <button type="button" onClick={() => input.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); handle(e.dataTransfer.files); }}
-            className={clsx('flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-line bg-surface-2/60 text-xs font-medium text-muted transition hover:border-brand hover:text-brand', shape === 'round' ? 'h-28 w-28 rounded-full' : max === 1 ? 'h-40 w-full rounded-2xl sm:w-72' : 'aspect-square rounded-xl')}>
+            className={clsx('flex flex-col items-center justify-center gap-1.5 border-2 border-dashed border-line bg-surface-2/60 text-xs font-medium text-muted transition hover:border-brand hover:text-brand', shape === 'round' ? 'h-28 w-28 rounded-full' : max === 1 ? 'h-40 w-full rounded-lg sm:w-72' : 'aspect-square rounded-md')}>
             <ImagePlus size={22} /><span>{max === 1 ? 'Upload image' : 'Add'}</span>
           </button>
         )}
@@ -63,14 +63,14 @@ export function DocumentUploader({ value, onChange, label, error, hint, bucket =
     <div>
       {label && <p className="mb-1.5 text-sm font-semibold">{label}</p>}
       {value ? (
-        <div className="flex items-center gap-3 rounded-xl border border-line bg-surface-2 p-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-soft text-brand"><FileText size={20} /></span>
+        <div className="flex items-center gap-3 rounded-md border border-line bg-surface-2 p-3">
+          <FileText size={20} className="shrink-0 text-brand" />
           <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{value.split('/').pop()}</p><p className="text-xs text-ok">Uploaded to private storage</p></div>
           <button type="button" onClick={() => onChange(null)} aria-label="Remove document" className="rounded-lg p-1.5 text-subtle hover:bg-surface-3 hover:text-bad"><X size={18} /></button>
         </div>
       ) : (
         <button type="button" onClick={() => input.current?.click()} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); handle(e.dataTransfer.files[0]); }}
-          className="flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-dashed border-line bg-surface-2/60 px-4 py-8 text-sm text-muted transition hover:border-brand hover:text-brand">
+          className="flex w-full flex-col items-center gap-2 rounded-lg border-2 border-dashed border-line bg-surface-2/60 px-4 py-8 text-sm text-muted transition hover:border-brand hover:text-brand">
           {busy ? <Loader2 className="animate-spin" /> : <UploadCloud size={26} />}<span className="font-semibold">{busy ? 'Uploading…' : 'Click or drag a file here'}</span><span className="text-xs text-subtle">PDF, JPG, PNG or WebP · max 10MB</span>
         </button>
       )}

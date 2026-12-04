@@ -16,7 +16,7 @@ export function OwnerPanel({ noun, fields, initial, onSave, onDelete, redirect, 
   }
   return (
     <Card className="space-y-3 border-brand/30 bg-brand-soft/30 p-5">
-      <h3 className="text-sm font-bold uppercase tracking-wide text-brand">{title}</h3>
+      <h3 className="text-sm font-bold text-brand">{title}</h3>
       {children}
       <div className="flex gap-2"><Button variant="secondary" icon={Pencil} className="flex-1" onClick={() => setEditing(true)}>Edit</Button><Button variant="dangerSoft" icon={Trash2} className="flex-1" onClick={del}>Delete</Button></div>
       {editing && <FormModal open title={`Edit ${noun}`} size={size} fields={fields} initial={initial} submitLabel="Save changes" id="edit-form" onClose={() => setEditing(false)}

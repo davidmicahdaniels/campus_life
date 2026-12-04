@@ -19,7 +19,7 @@ export default function VerifyEmail() {
   return (
     <AuthLayout title="Check your inbox" footer={<>Wrong email? <Link to="/register" className="font-semibold text-brand hover:underline">Start over</Link> · <Link to="/login" className="font-semibold text-brand hover:underline">Sign in</Link></>}>
       <div className="text-center">
-        <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-soft text-brand"><MailCheck size={32} /></span>
+        <MailCheck size={32} className="shrink-0 text-brand mx-auto mb-5" />
         <p className="text-muted">We sent a verification link to <b className="text-fg">{email || 'your email'}</b>. Click the link to activate your account, then sign in.</p>
         <div className="mt-6 space-y-3">
           <Button variant="secondary" className="w-full" onClick={resend} loading={busy} disabled={cool > 0 || !email}>{cool > 0 ? `Resend in ${cool}s` : 'Resend verification email'}</Button>

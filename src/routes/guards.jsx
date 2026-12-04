@@ -12,8 +12,8 @@ export function RequireAuth({ allowNoProfile }) {
   if (status === 'blocked') {
     return (
       <div className="flex min-h-screen items-center justify-center bg-bg p-6">
-        <div className="max-w-md rounded-3xl border border-line bg-surface p-8 text-center shadow-card">
-          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-bad-soft text-bad"><ShieldOff size={28} /></span>
+        <div className="max-w-md rounded-lg border border-line bg-surface p-8 text-center">
+          <ShieldOff size={28} className="shrink-0 text-bad mx-auto mb-4" />
           <h1 className="text-xl font-bold">Access unavailable</h1>
           <p className="mt-2 text-sm text-muted">{blockedMessage}</p>
           <div className="mt-6 flex justify-center gap-2"><Button variant="secondary" onClick={() => window.location.reload()}>Retry</Button><Button variant="dangerSoft" icon={LogOut} onClick={signOut}>Sign out</Button></div>
@@ -42,8 +42,8 @@ export function RequireAdmin() {
   if (!user.roles.includes('admin')) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-bg p-6">
-        <div className="max-w-md rounded-3xl border border-line bg-surface p-8 text-center shadow-card">
-          <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-warn-soft text-warn"><ShieldOff size={28} /></span>
+        <div className="max-w-md rounded-lg border border-line bg-surface p-8 text-center">
+          <ShieldOff size={28} className="shrink-0 text-warn mx-auto mb-4" />
           <h1 className="text-xl font-bold">Administrators only</h1>
           <p className="mt-2 text-sm text-muted">Your account does not have access to the admin console.</p>
           <div className="mt-6 flex justify-center gap-2"><Button to="/">Back to Campus Life</Button><Button variant="secondary" onClick={signOut}>Sign out</Button></div>

@@ -11,7 +11,7 @@ export function FieldWrap({ label, error, hint, required, children, id, classNam
     </div>
   );
 }
-const base = 'w-full rounded-xl border bg-surface px-3.5 text-sm text-fg placeholder:text-subtle transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:opacity-60';
+const base = 'w-full rounded-md border bg-surface px-3.5 text-sm text-fg placeholder:text-subtle transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25 disabled:opacity-60';
 const ring = (err) => (err ? 'border-bad' : 'border-line');
 
 export const Input = forwardRef(function Input({ label, error, hint, required, className, icon: Icon, type = 'text', wrapClass, ...rest }, ref) {
@@ -83,7 +83,7 @@ export function SearchInput({ value, onChange, placeholder = 'Search…', classN
 
 export function Chip({ active, onClick, children, icon: Icon }) {
   return (
-    <button type="button" onClick={onClick} aria-pressed={active} className={clsx('inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition', active ? 'border-brand bg-brand text-brand-fg' : 'border-line bg-surface text-muted hover:border-brand/50 hover:text-fg')}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={clsx('inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-3.5 text-sm font-medium transition', active ? 'border-brand bg-brand text-brand-fg' : 'border-line bg-surface text-muted hover:border-brand/50 hover:text-fg')}>
       {Icon && <Icon size={14} />}{children}
     </button>
   );

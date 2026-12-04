@@ -22,7 +22,7 @@ function ConversationList({ items, loading, error, reload, activeId, me }) {
   const filtered = useMemo(() => items.filter((c) => !q || c.participant?.full_name.toLowerCase().includes(q.toLowerCase())), [items, q]);
   return (
     <div className="flex h-full flex-col">
-      <div className="space-y-3 border-b border-line p-4"><h1 className="text-xl font-extrabold">Messages</h1><SearchInput value={q} onChange={setQ} placeholder="Search conversations" /></div>
+      <div className="space-y-3 border-b border-line p-4"><h1 className="text-xl font-bold">Messages</h1><SearchInput value={q} onChange={setQ} placeholder="Search conversations" /></div>
       <div className="flex-1 overflow-y-auto">
         {error ? <div className="p-4"><ErrorState error={error} onRetry={reload} /></div> : loading && !items.length ? <div className="p-4"><RowSkeleton n={5} /></div> : !filtered.length ? <EmptyState compact icon={MessageCircle} className="m-4 border-0" title="No conversations" message="Message a seller, provider or classmate to start chatting." /> : (
           <ul>{filtered.map((c) => {
@@ -32,7 +32,7 @@ function ConversationList({ items, loading, error, reload, activeId, me }) {
                 <Avatar person={c.participant} size="md" />
                 <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2"><p className={clsx('truncate text-sm', unread ? 'font-bold' : 'font-semibold')}>{c.participant?.full_name}</p><span className="shrink-0 text-[11px] text-subtle">{timeAgo(c.updated_at)}</span></div>
                   <p className={clsx('truncate text-sm', unread ? 'font-semibold text-fg' : 'text-muted')}>{lm ? `${lm.sender_id === me ? 'You: ' : ''}${lm.deleted ? 'Message deleted' : lm.content}` : 'Say hello 👋'}</p></div>
-                {unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" aria-label="Unread" />}
+                {unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
               </Link></li>);
           })}</ul>)}
       </div>
@@ -42,10 +42,10 @@ function ConversationList({ items, loading, error, reload, activeId, me }) {
 
 function Bubble({ m, mine, onEdit, onDelete }) {
   const [editing, setEditing] = useState(false); const [text, setText] = useState(m.content);
-  if (m.deleted) return <div className={clsx('flex', mine ? 'justify-end' : 'justify-start')}><p className="rounded-2xl border border-dashed border-line px-3.5 py-2 text-sm italic text-subtle">This message was deleted</p></div>;
+  if (m.deleted) return <div className={clsx('flex', mine ? 'justify-end' : 'justify-start')}><p className="rounded-lg border border-dashed border-line px-3.5 py-2 text-sm italic text-subtle">This message was deleted</p></div>;
   return (
     <div className={clsx('group flex items-end gap-1.5', mine ? 'flex-row-reverse' : 'flex-row')}>
-      <div className={clsx('max-w-[82%] rounded-2xl px-3.5 py-2 text-[15px] shadow-sm sm:max-w-[70%]', mine ? 'rounded-br-md bg-brand text-brand-fg' : 'rounded-bl-md bg-surface-2', m.pending && 'opacity-60')}>
+      <div className={clsx('max-w-[82%] rounded-lg px-3.5 py-2 text-[15px] sm:max-w-[70%]', mine ? 'rounded-br-md bg-brand text-brand-fg' : 'rounded-bl-md bg-surface-2', m.pending && 'opacity-60')}>
         {editing ? <div className="flex items-center gap-1.5"><input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { onEdit(m, text); setEditing(false); } if (e.key === 'Escape') setEditing(false); }} className="min-w-[10rem] rounded-lg bg-white/20 px-2 py-1 text-sm outline-none" aria-label="Edit message" /><button onClick={() => { onEdit(m, text); setEditing(false); }} aria-label="Save"><Check size={16} /></button><button onClick={() => setEditing(false)} aria-label="Cancel"><X size={16} /></button></div>
           : <p className="whitespace-pre-wrap break-words">{m.content}</p>}
         <p className={clsx('mt-0.5 text-right text-[10px]', mine ? 'text-brand-fg/70' : 'text-subtle')}>{fmtTime(m.created_at)}{m.edited_at ? ' · edited' : ''}{m.pending ? ' · sending' : ''}</p>
@@ -107,15 +107,15 @@ function Thread({ id, me, onActivity }) {
         <div className="ml-auto">{p && <ReportButton contentType="user" contentId={p.id} label="" variant="ghost" className="!px-2.5" />}</div>
       </header>
       <div ref={box} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} className="flex-1 space-y-2 overflow-y-auto bg-bg/60 px-3 py-4 sm:px-5">
-        {meta && meta.page < meta.totalPages && <div className="text-center"><button onClick={loadEarlier} disabled={more} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted hover:text-fg">{more ? <Loader2 size={13} className="animate-spin" /> : <ChevronUp size={13} />}Load earlier messages</button></div>}
+        {meta && meta.page < meta.totalPages && <div className="text-center"><button onClick={loadEarlier} disabled={more} className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted hover:text-fg">{more ? <Loader2 size={13} className="animate-spin" /> : <ChevronUp size={13} />}Load earlier messages</button></div>}
         {loading ? <RowSkeleton n={4} /> : !msgs.length ? <EmptyState compact icon={MessageCircle} className="mx-auto mt-10 max-w-xs border-0" title="No messages yet" message={`Say hi to ${p?.full_name?.split(' ')[0] || 'them'}!`} /> : msgs.map((m) => {
           const day = fmtDate(m.created_at, { weekday: 'long', day: 'numeric', month: 'short' }); const showDay = day !== lastDay; lastDay = day;
-          return <div key={m.id}>{showDay && <p className="my-3 text-center text-[11px] font-semibold uppercase tracking-wider text-subtle">{day}</p>}<Bubble m={m} mine={m.sender_id === me} onEdit={edit} onDelete={del} /></div>;
+          return <div key={m.id}>{showDay && <p className="my-3 text-center text-[11px] font-semibold text-subtle">{day}</p>}<Bubble m={m} mine={m.sender_id === me} onEdit={edit} onDelete={del} /></div>;
         })}
         <div ref={end} />
       </div>
       <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex items-end gap-2 border-t border-line bg-surface p-3 safe-b sm:px-5">
-        <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} rows={1} maxLength={2000} placeholder="Type a message…" aria-label="Message" className="max-h-32 min-h-[44px] flex-1 resize-none rounded-2xl border border-line bg-surface-2 px-4 py-2.5 text-[15px] placeholder:text-subtle focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25" />
+        <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }} rows={1} maxLength={2000} placeholder="Type a message…" aria-label="Message" className="max-h-32 min-h-[44px] flex-1 resize-none rounded-lg border border-line bg-surface-2 px-4 py-2.5 text-[15px] placeholder:text-subtle focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25" />
         <button type="submit" disabled={!text.trim() || sending} aria-label="Send message" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-brand-fg transition hover:bg-brand-hover disabled:opacity-40"><Send size={18} /></button>
       </form>
     </div>
@@ -130,7 +130,7 @@ export default function Messages() {
   useEffect(() => { load(); }, [load]);
   useEffect(() => subscribeMessages(() => load()), [load]);
   return (
-    <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-4.25rem)] overflow-hidden border-line bg-surface sm:-mx-6 lg:mx-0 lg:mt-0 lg:h-[calc(100vh-7.5rem)] lg:rounded-3xl lg:border lg:shadow-card">
+    <div className="-mx-4 -mt-6 flex h-[calc(100dvh-4rem-4.25rem)] overflow-hidden border-line bg-surface sm:-mx-6 lg:mx-0 lg:mt-0 lg:h-[calc(100vh-7.5rem)] lg:rounded-lg lg:border lg:shadow-card">
       <aside className={clsx('w-full shrink-0 border-r border-line lg:block lg:w-96', id ? 'hidden' : 'block')}><ConversationList items={items} loading={loading} error={error} reload={load} activeId={id} me={user.id} /></aside>
       <section className={clsx('min-w-0 flex-1', id ? 'block' : 'hidden lg:block')}>
         {id ? <Thread key={id} id={id} me={user.id} onActivity={load} /> : <div className="flex h-full items-center justify-center p-6"><EmptyState icon={MessageCircle} className="border-0" title="Select a conversation" message="Choose a chat from the list or message someone from a listing, event or profile." /></div>}

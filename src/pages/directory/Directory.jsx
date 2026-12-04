@@ -39,7 +39,7 @@ export default function Directory() {
           <div className={clsx('order-2 space-y-3', view === 'map' ? 'lg:max-h-[calc(100vh-17rem)] lg:overflow-y-auto lg:pr-1' : 'grid gap-4 space-y-0 sm:grid-cols-2 xl:grid-cols-3')}>
             {withDist.map((l) => (
               <Card key={l.id} hover onClick={() => setSelected(l.id)} className={clsx('cursor-pointer p-4', selected === l.id && 'border-brand ring-2 ring-brand/25')}>
-                <div className="flex items-start gap-3"><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand"><MapPin size={19} /></span>
+                <div className="flex items-start gap-3"><MapPin size={19} className="shrink-0 text-brand" />
                   <div className="min-w-0 flex-1"><h3 className="font-semibold leading-tight">{l.name}</h3><div className="mt-1 flex flex-wrap items-center gap-1.5"><Badge>{l.category}</Badge>{l.dist != null && <span className="text-xs text-subtle">{fmtDistance(l.dist)}</span>}</div></div></div>
                 {l.description && <p className="mt-2 text-sm text-muted">{l.description}</p>}
                 <div className="mt-3 flex items-center justify-between gap-2 text-xs text-subtle"><span className="truncate">{l.address}</span>

@@ -30,18 +30,18 @@ export default function Login() {
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to your Campus Life account." footer={<>New to Campus Life? <Link to="/register" className="font-semibold text-brand hover:underline">Create an account</Link></>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
-        {err && <div className="flex items-start gap-2 rounded-xl bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" /><span>{err}{/not confirmed/i.test(err) && <> <Link to={`/verify-email?email=${encodeURIComponent(form.email)}`} className="font-bold underline">Resend link</Link></>}</span></div>}
+        {err && <div className="flex items-start gap-2 rounded-md bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert"><AlertCircle size={18} className="mt-0.5 shrink-0" /><span>{err}{/not confirmed/i.test(err) && <> <Link to={`/verify-email?email=${encodeURIComponent(form.email)}`} className="font-bold underline">Resend link</Link></>}</span></div>}
         <Input label="Email" type="email" icon={Mail} autoComplete="email" placeholder="you@university.edu" value={form.email} onChange={set('email')} error={fe.email} />
         <Input label="Password" type="password" icon={Lock} autoComplete="current-password" placeholder="Your password" value={form.password} onChange={set('password')} error={fe.password} />
         <div className="flex justify-end"><Link to="/forgot-password" className="text-sm font-semibold text-brand hover:underline">Forgot password?</Link></div>
         <Button type="submit" size="lg" className="w-full" loading={busy}>Sign in</Button>
       </form>
       {authProvider === 'mock' && (
-        <div className="mt-8 rounded-2xl border border-dashed border-line bg-surface-2/60 p-4">
-          <p className="mb-3 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-subtle"><Zap size={13} />Demo mode · one-click sign in</p>
+        <div className="mt-8 rounded-lg border border-dashed border-line bg-surface-2/60 p-4">
+          <p className="mb-3 flex items-center gap-1.5 text-xs font-bold text-subtle"><Zap size={13} />Demo mode · one-click sign in</p>
           <div className="grid gap-2 sm:grid-cols-2">
             {DEMO_ACCOUNTS.filter((a) => a.id !== 'u-admin').map((a) => (
-              <button key={a.id} type="button" disabled={busy} onClick={() => { const c = { email: a.email, password: DEMO_PASSWORD }; setForm(c); submit(null, c); }} className="rounded-xl border border-line bg-surface px-3 py-2 text-left text-sm transition hover:border-brand">
+              <button key={a.id} type="button" disabled={busy} onClick={() => { const c = { email: a.email, password: DEMO_PASSWORD }; setForm(c); submit(null, c); }} className="rounded-md border border-line bg-surface px-3 py-2 text-left text-sm transition hover:border-brand">
                 <span className="block font-semibold">{a.label}</span><span className="block truncate text-xs text-subtle">{a.email}</span>
               </button>
             ))}
