@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowRight, Check, Menu, X, ChevronDown, Star } from 'lucide-react';
 import Logo from '../../components/common/Logo';
@@ -10,7 +10,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useDocumentTitle } from '../../hooks/useApi';
 import { REVIEWS } from '../../constants/reviews';
 
-const NAV = [['Features', '#features'], ['How it works', '#how'], ['Safety', '#safety'], ['Reviews', '#reviews'], ['FAQ', '#faq']];
+const NAV = [['Features', '#features'], ['Preview', '#preview'], ['How it works', '#how'], ['Safety', '#safety'], ['Reviews', '#reviews'], ['FAQ', '#faq']];
 const wrap = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
 
 const FEATURES = [
@@ -44,14 +44,31 @@ const FAQ = [
   ['What if someone behaves badly?', 'Use the Report button on any post, listing or profile. Administrators can hide content, warn, suspend or ban accounts.'],
 ];
 
+function useActiveSection(ids) {
+  const [active, setActive] = useState('');
+  useEffect(() => {
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    els.forEach((el) => io.observe(el));
+    const top = () => { if (window.scrollY < 200) setActive(''); };
+    window.addEventListener('scroll', top, { passive: true });
+    return () => { io.disconnect(); window.removeEventListener('scroll', top); };
+  }, [ids]);
+  return active;
+}
+const NAV_IDS = NAV.map(([, h]) => h.slice(1));
+
 function Header() {
   const [open, setOpen] = useState(false);
+  const active = useActiveSection(NAV_IDS);
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-surface">
       <div className={`${wrap} flex h-16 items-center gap-6`}>
         <Link to="/" aria-label="Campus Life home"><Logo /></Link>
-        <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label="Sections">
-          {NAV.map(([l, h]) => <a key={h} href={h} className="rounded-md px-3 py-2 text-sm font-medium text-muted transition-colors hover:text-fg">{l}</a>)}
+        <nav className="ml-4 hidden items-center gap-1 md:flex" aria-label="Sections">
+          {NAV.map(([l, h]) => <a key={h} href={h} aria-current={active === h.slice(1) ? 'true' : undefined} className={`relative rounded-md px-3 py-2 text-sm font-medium transition-colors hover:text-fg ${active === h.slice(1) ? 'text-fg after:absolute after:inset-x-3 after:-bottom-[13px] after:h-0.5 after:bg-brand' : 'text-muted'}`}>{l}</a>)}
         </nav>
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle className="max-sm:hidden" />
@@ -100,9 +117,56 @@ function Hero() {
   );
 }
 
+function TrustStrip() {
+  return (
+    <div className="border-y border-line bg-surface">
+      <ul className={`${wrap} grid grid-cols-2 gap-x-6 gap-y-3 py-5 text-sm font-medium md:grid-cols-4`}>
+        {['Verified students only', 'Free to join', 'Moderated by campus administrators', 'Works on phone and desktop'].map((t) => <li key={t} className="flex items-center gap-2.5"><Check size={16} className="shrink-0 text-brand" aria-hidden="true" />{t}</li>)}
+      </ul>
+    </div>
+  );
+}
+
+const PREVIEWS = [
+  ['dashboard', 'Your dashboard', 'Announcements, upcoming events and fresh listings, all on one screen.', '/images/preview/dashboard.jpg'],
+  ['events', 'Events', 'See what is on, check how full it is, and register in a tap.', '/images/preview/events.jpg'],
+  ['groups', 'Study groups', 'Join a group for your course or start one for yours.', '/images/preview/groups.jpg'],
+];
+
+function Preview() {
+  const [i, setI] = useState(0);
+  const cur = PREVIEWS[i];
+  return (
+    <section id="preview" className="scroll-mt-16 bg-surface py-16 sm:py-24">
+      <div className={wrap}>
+        <div className="max-w-2xl">
+          <p className="text-sm font-semibold text-brand">See it in action</p>
+          <h2 className="mt-2 text-3xl font-bold">Clear, quick and made for your phone as much as your laptop.</h2>
+        </div>
+        <div className="mt-10 grid gap-8 lg:grid-cols-[17rem_1fr] lg:gap-12">
+          <div role="tablist" aria-label="Product screens" className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 lg:mx-0 lg:flex-col lg:gap-0 lg:divide-y lg:divide-line lg:border-y lg:border-line lg:px-0">
+            {PREVIEWS.map(([id, t, d], n) => (
+              <button key={id} role="tab" type="button" aria-selected={n === i} onClick={() => setI(n)} className={`shrink-0 rounded-md border px-4 py-3 text-left transition-colors lg:rounded-none lg:border-0 lg:border-l-2 lg:py-5 ${n === i ? 'border-brand bg-surface lg:border-l-brand' : 'border-line text-muted hover:text-fg lg:border-l-transparent'}`}>
+                <span className={`block font-semibold ${n === i ? 'text-fg' : ''}`}>{t}</span>
+                <span className="mt-1 hidden text-sm leading-relaxed text-muted lg:block">{d}</span>
+              </button>
+            ))}
+          </div>
+          <figure>
+            <div className="overflow-hidden rounded-lg border border-line bg-surface">
+              <img key={cur[0]} src={cur[3]} alt={`${cur[1]} screen of Campus Life`} width="1280" height="800" className="aspect-[8/5] w-full object-cover object-top" loading="lazy" />
+            </div>
+            <figcaption className="mt-3 text-sm text-subtle">{cur[2]} Sample data shown.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Features() {
   return (
-    <section id="features" className="scroll-mt-16 bg-surface py-16 sm:py-24">
+    <section id="features" className="scroll-mt-16 bg-bg py-16 sm:py-24">
       <div className={wrap}>
         <div className="max-w-2xl">
           <p className="text-sm font-semibold text-brand">What you can do</p>
@@ -272,11 +336,31 @@ function Faq() {
 function FinalCta() {
   return (
     <section className="bg-bg py-16 sm:py-20">
-      <div className={`${wrap} flex flex-col items-start justify-between gap-6 border-y border-line py-12 md:flex-row md:items-center`}>
-        <div className="max-w-xl"><h2 className="text-3xl font-bold">Join your campus community today.</h2><p className="mt-2 text-lg text-muted">Create a free account and verify in a few minutes.</p></div>
-        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row"><Button to="/register" size="lg">Create account</Button><Button to="/login" size="lg" variant="secondary">Log in</Button></div>
+      <div className={wrap}>
+        <div className="flex flex-col items-start justify-between gap-8 rounded-lg bg-[#08679f] px-6 py-10 text-white sm:px-10 md:flex-row md:items-center md:py-12">
+          <div className="max-w-xl"><h2 className="text-3xl font-bold">Join your campus community today.</h2><p className="mt-2 text-lg text-white/85">Create a free account and get verified in a few minutes.</p></div>
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <Link to="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-white px-6 font-semibold text-[#08679f] transition-colors hover:bg-white/90">Create account <ArrowRight size={18} /></Link>
+            <Link to="/login" className="inline-flex h-12 items-center justify-center rounded-md border border-white/50 px-6 font-semibold text-white transition-colors hover:bg-white/10">Log in</Link>
+          </div>
+        </div>
       </div>
     </section>
+  );
+}
+
+/** Mobile-only bar that appears once the hero has scrolled out of view. */
+function StickyCta({ watch }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const el = watch.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => setShow(!e.isIntersecting && e.boundingClientRect.top < 0), { threshold: 0 });
+    io.observe(el); return () => io.disconnect();
+  }, [watch]);
+  return (
+    <div className={`fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface p-3 transition-transform duration-200 md:hidden ${show ? 'translate-y-0' : 'translate-y-full'}`} aria-hidden={!show}>
+      <div className="flex gap-2"><Button to="/register" className="flex-1" tabIndex={show ? 0 : -1}>Create account</Button><Button to="/login" variant="secondary" className="flex-1" tabIndex={show ? 0 : -1}>Log in</Button></div>
+    </div>
   );
 }
 
@@ -286,7 +370,7 @@ function Footer() {
       <div className={`${wrap} grid gap-10 py-14 md:grid-cols-[1.5fr_1fr_1fr_1fr]`}>
         <div className="max-w-xs"><Logo light /><p className="mt-4 text-sm leading-relaxed text-white/70">One platform for student life: trade, events, housing, study groups and community.</p></div>
         {[
-          ['Platform', [['Features', '#features'], ['How it works', '#how'], ['Trust and safety', '#safety']]],
+          ['Platform', [['Features', '#features'], ['Preview', '#preview'], ['How it works', '#how'], ['Trust and safety', '#safety']]],
           ['Account', [['Create account', '/register'], ['Log in', '/login'], ['Forgot password', '/forgot-password']]],
           ['Help', [['FAQ', '#faq'], ['Admin sign-in', '/admin/login']]],
         ].map(([h, links]) => (
@@ -306,14 +390,16 @@ function Footer() {
 export default function Landing() {
   useDocumentTitle('Campus Life — One platform. Everything campus.');
   const { status } = useAuth();
+  const heroRef = useRef(null);
   if (status === 'loading') return <FullScreenLoader />;
   if (status === 'ready') return <Navigate to="/dashboard" replace />;
   if (status === 'needs_profile') return <Navigate to="/onboarding" replace />;
   return (
     <div className="min-h-screen bg-bg text-fg">
       <Header />
-      <main><Hero /><Features /><How /><Safety /><Groups /><Reviews /><Faq /><FinalCta /></main>
+      <main><div ref={heroRef}><Hero /></div><TrustStrip /><Features /><Preview /><How /><Safety /><Groups /><Reviews /><Faq /><FinalCta /></main>
       <Footer />
+      <StickyCta watch={heroRef} />
     </div>
   );
 }
