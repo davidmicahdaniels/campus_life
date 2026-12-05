@@ -20,7 +20,11 @@ function Review({ id, onClose, onChanged }) {
   const toast = useToast(); const confirm = useConfirm();
   const { data: v, loading, error, reload } = useApi(() => adminApi.verification(id), [id]);
   const [url, setUrl] = useState(null); const [note, setNote] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState('');
-  useEffect(() => { setUrl(null); if (v?.document_path) signedUrl(v.document_path, 300).then(setUrl).catch(() => setUrl('')); }, [v?.document_path]);
+  useEffect(() => {
+    setUrl(null);
+    if (v?.document_url) { setUrl(v.document_url); return; } // backend already signed it (valid ~10 min)
+    if (v?.document_path) signedUrl(v.document_path, 300).then(setUrl).catch(() => setUrl(''));
+  }, [v?.document_path, v?.document_url]);
   async function decide(status) {
     if (status === 'rejected' && !note.trim()) { setErr('A note explaining the rejection is required'); return; }
     if (status === 'approved' && !(await confirm({ title: 'Approve verification?', message: `${v.student.full_name} will be marked as a verified student.`, confirmLabel: 'Approve' }))) return;

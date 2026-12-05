@@ -1,6 +1,16 @@
 import { api } from './client';
+import { normalizeAdminDashboard } from './adapters';
 export const adminApi = {
-  dashboard: () => api.get('/admin/dashboard'),
+  /** Documented dashboard is just counts; recent verifications/reports are composed from the list endpoints. */
+  dashboard: async () => {
+    const r = await api.get('/admin/dashboard');
+    if (r.data?.totals) return r; // mock shape
+    const [v, rep] = await Promise.all([
+      api.get('/admin/verifications', { status: 'pending', limit: 5 }).catch(() => ({ data: [] })),
+      api.get('/admin/reports', { status: 'open', limit: 5 }).catch(() => ({ data: [] })),
+    ]);
+    return { ...r, data: normalizeAdminDashboard(r.data, { pending: v.data, reports: rep.data }) };
+  },
   users: (query) => api.get('/admin/users', query),
   user: (id) => api.get(`/admin/users/${id}`),
   setUserStatus: (id, body) => api.patch(`/admin/users/${id}/status`, body), // { status, reason }

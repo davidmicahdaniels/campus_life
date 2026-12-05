@@ -14,7 +14,7 @@ export const BUCKETS = {
   marketplace: 'marketplace-images',
   events: 'event-images',
   accommodation: 'accommodation-images',
-  community: 'community-media',
+  community: 'post-media',
   organizations: 'organization-logos',
   vendors: 'vendor-images',
 };

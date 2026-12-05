@@ -6,7 +6,8 @@
  * - when VITE_USE_MOCK_API=true the request is served by the in-browser mock server instead of fetch()
  */
 import { CONFIG } from '../../constants/config';
-import { getAccessToken } from '../supabase/auth';
+import { getAccessToken, refreshAccessToken } from '../supabase/auth';
+import { adaptRequest, adaptResponse } from './adapters';
 
 export class ApiError extends Error {
   constructor(status, message, errors = []) {
@@ -23,6 +24,9 @@ export class ApiError extends Error {
 
 let unauthorizedHandler = null;
 export const onUnauthorized = (fn) => { unauthorizedHandler = fn; };
+let inactiveHandler = null;
+/** Called when any request returns 403 "Your account is not active" (suspended or deleted). */
+export const onAccountInactive = (fn) => { inactiveHandler = fn; };
 
 export function buildQuery(params = {}) {
   const sp = new URLSearchParams();
@@ -40,7 +44,12 @@ async function transport(method, path, { query, body, token }) {
     if (!mockHandler) mockHandler = (await import('./mock/server')).handleMockRequest;
     return mockHandler({ method, path, query, body, token });
   }
-  const res = await fetch(`${CONFIG.apiBaseUrl}${path}${buildQuery(query)}`, {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), REQUEST_TIMEOUT_MS);
+  let res;
+  try {
+    res = await fetch(`${CONFIG.apiBaseUrl}${path}${buildQuery(query)}`, {
+    signal: ctl.signal,
     method,
     headers: {
       Accept: 'application/json',
@@ -48,25 +57,63 @@ async function transport(method, path, { query, body, token }) {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+    });
+  } finally { clearTimeout(timer); }
   let json = null;
   try { json = await res.json(); } catch { /* empty body */ }
   return { status: res.status, json };
 }
 
-async function request(method, path, { query, body } = {}) {
-  const token = await getAccessToken();
-  let out;
+/* ---- slow-server signal: the free-tier backend can take 30-60s to wake up ---- */
+const slowListeners = new Set();
+let pending = 0; let slow = false;
+export const onSlowRequest = (fn) => { slowListeners.add(fn); return () => slowListeners.delete(fn); };
+const setSlow = (v) => { if (slow !== v) { slow = v; slowListeners.forEach((f) => f(v)); } };
+
+export const REQUEST_TIMEOUT_MS = 65000;
+const SLOW_AFTER_MS = 4000;
+const RETRYABLE = new Set([502, 503, 504]);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const isTransient = (e) => e instanceof ApiError && e.status === 0;
+
+async function once(method, path, { query, body }, token) {
   try {
-    out = await transport(method, path, { query, body, token });
+    return await transport(method, path, { query, body: adaptRequest(method, path, body, { mock: CONFIG.useMockApi }), token });
   } catch (e) {
     if (e instanceof ApiError) throw e;
-    throw new ApiError(0, 'Network error — please check your connection and try again.');
+    throw new ApiError(0, e?.name === 'AbortError' ? 'The server is taking too long to respond. Please try again.' : 'Network error — please check your connection and try again.');
   }
-  const { status, json } = out;
-  if (status >= 200 && status < 300 && json?.success !== false) return json ?? { success: true, data: null, meta: null };
-  if (status === 401 && unauthorizedHandler) unauthorizedHandler();
-  throw new ApiError(status, json?.message || `Request failed (${status})`, json?.errors || []);
+}
+
+async function request(method, path, { query, body } = {}) {
+  pending += 1;
+  const slowTimer = setTimeout(() => pending > 0 && setSlow(true), SLOW_AFTER_MS);
+  try {
+    let token = await getAccessToken();
+    let out;
+    try { out = await once(method, path, { query, body }, token); }
+    catch (e) {
+      // Cold start / dropped connection: retry once (GET and other calls fail before reaching the server).
+      if (!isTransient(e) || method !== 'GET') throw e;
+      await sleep(1500);
+      out = await once(method, path, { query, body }, token);
+    }
+    // Expired token: refresh the session and retry exactly once, then give up.
+    if (out.status === 401 && !CONFIG.useMockApi) {
+      const fresh = await refreshAccessToken().catch(() => null);
+      if (fresh) { token = fresh; out = await once(method, path, { query, body }, token); }
+    }
+    // Gateway errors while the server wakes up: one retry.
+    if (method === 'GET' && RETRYABLE.has(out.status)) { await sleep(2500); out = await once(method, path, { query, body }, token); }
+    const { status } = out; const json = adaptResponse(method, path, out.json);
+    if (status >= 200 && status < 300 && json?.success !== false) return json ?? { success: true, data: null, meta: null };
+    if (status === 401 && unauthorizedHandler) unauthorizedHandler();
+    if (status === 403 && /not active/i.test(json?.message || '') && inactiveHandler) inactiveHandler(json.message);
+    const message = status === 429 ? 'You are doing that too often. Please wait a moment and try again.' : (json?.message || `Request failed (${status})`);
+    throw new ApiError(status, message, json?.errors || []);
+  } finally {
+    pending -= 1; clearTimeout(slowTimer); if (pending === 0) setSlow(false);
+  }
 }
 
 export const api = {
