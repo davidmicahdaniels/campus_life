@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { CONFIG } from '../constants/config';
 import { RequireAuth, RequireAdmin, GuestOnly, RequireRole } from './guards';
 import UserLayout from '../components/layout/UserLayout';
 import AdminLayout from '../components/layout/AdminLayout';
@@ -106,7 +107,7 @@ export default function AppRoutes() {
             <Route path="organizations/:id" element={<OrganizationDetail />} />
             <Route path="businesses" element={<Businesses />} />
             <Route path="businesses/:id" element={<BusinessDetail />} />
-            <Route element={<RequireRole roles={['vendor', 'admin']} />}><Route path="vendor-portal" element={<VendorPortal />} /></Route>
+            <Route element={CONFIG.useMockApi ? <RequireRole roles={['vendor', 'admin']} /> : <Outlet />}><Route path="vendor-portal" element={<VendorPortal />} /></Route>
           </Route>
         </Route>
 

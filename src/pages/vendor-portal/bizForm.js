@@ -1,7 +1,7 @@
 import { VENDOR_CATEGORIES } from '../../constants/enums';
 import { BUCKETS } from '../../services/supabase/storage';
 export const bizFields = [
-  { name: 'logo_path', label: 'Logo', type: 'image', bucket: BUCKETS.vendors },
+  { name: 'logo_path', label: 'Logo', type: 'image', bucket: BUCKETS.vendors, mockOnly: true },
   { name: 'business_name', label: 'Business name', required: true, min: 2, max: 100, half: true },
   { name: 'category', label: 'Category', type: 'select', options: VENDOR_CATEGORIES, required: true, half: true },
   { name: 'location', label: 'Location on campus', required: true, max: 160 },

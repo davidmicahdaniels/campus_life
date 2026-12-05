@@ -11,6 +11,7 @@ import { Select, Textarea } from '../../components/forms/Fields';
 import { Skeleton } from '../../components/loaders/Skeletons';
 import Button from '../../components/common/Button';
 import { adminApi } from '../../services/api';
+import { CONFIG } from '../../constants/config';
 import { useApi, useDocumentTitle } from '../../hooks/useApi';
 import { useListParams } from '../../hooks/useListParams';
 import { useToast } from '../../context/ToastContext';
@@ -24,7 +25,7 @@ function ReportDrawer({ id, onClose, onChanged }) {
   const [action, setAction] = useState(''); const [reason, setReason] = useState(''); const [errs, setErrs] = useState({}); const [busy, setBusy] = useState(false);
   const closed = r && ['resolved', 'dismissed'].includes(r.status);
   const link = r && r.content?.exists ? contentLink(r.content_type, r.content_id) : null;
-  const choices = MODERATION_ACTIONS.filter((a) => (r?.content_type === 'user' ? ['warn_user', 'suspend_user', 'ban_user', 'dismiss'] : ['hide_content', 'restore_content', 'warn_user', 'suspend_user', 'ban_user', 'dismiss']).includes(a.value));
+  const choices = MODERATION_ACTIONS.filter((a) => (r?.content_type === 'user' ? ['warn_user', 'suspend_user', 'dismiss'] : ['hide_content', 'remove_content', 'warn_user', 'suspend_user', 'dismiss']).includes(a.value));
   async function apply() {
     const e = {}; if (!action) e.action = 'Choose an action'; if (reason.trim().length < 5) e.reason = 'Reason must be at least 5 characters'; setErrs(e); if (Object.keys(e).length) return;
     setBusy(true);
@@ -66,7 +67,7 @@ export default function AdminReports() {
     <>
       <PageHeader title="Reports" subtitle="Review reports submitted by the community." />
       <Tabs className="mb-5" value={params.status || 'all'} onChange={(s) => setParams({ status: s })} tabs={[{ value: 'open', label: 'Open' }, { value: 'reviewing', label: 'Reviewing' }, { value: 'resolved', label: 'Resolved' }, { value: 'dismissed', label: 'Dismissed' }, { value: 'all', label: 'All' }]} />
-      <FilterBar params={params} setParams={setParams} searchPlaceholder="Search details or names…" filters={[{ name: 'content_type', label: 'Content', options: REPORT_CONTENT_TYPES }, { name: 'reason', label: 'Reason', options: REPORT_REASONS }]} />
+      <FilterBar search={CONFIG.useMockApi} params={params} setParams={setParams} searchPlaceholder="Search details or names…" filters={[{ name: 'content_type', label: 'Content', options: REPORT_CONTENT_TYPES }, ...(CONFIG.useMockApi ? [{ name: 'reason', label: 'Reason', options: REPORT_REASONS }] : [])]} />
       <ResourceList fetcher={(q) => adminApi.reports({ ...q, status: q.status === 'all' ? '' : q.status })} params={params} setParams={setParams} refreshKey={v} limit={10} hasFilters={params.status !== 'open' || !!params.q}
         empty={{ icon: Flag, title: 'No reports here', message: 'Nothing matches this view right now.' }} renderBody={({ items }) => <DataTable columns={cols} rows={items} onRowClick={(r) => setOpenId(r.id)} />} />
       {openId && <ReportDrawer id={openId} onClose={() => setOpenId(null)} onChanged={() => setV((x) => x + 1)} />}

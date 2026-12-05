@@ -9,6 +9,7 @@ import { DocumentUploader } from '../../components/forms/ImageUploader';
 import Button from '../../components/common/Button';
 import Img from '../../components/common/Img';
 import { vendorsApi, servicesApi, foodVendorsApi } from '../../services/api';
+import { BUCKETS } from '../../services/supabase/storage';
 import { useApi, useDocumentTitle } from '../../hooks/useApi';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -16,13 +17,13 @@ import { bizFields } from './bizForm';
 import { ApiError } from '../../services/api';
 
 function Verification({ vendor, onDone }) {
-  const toast = useToast(); const [doc, setDoc] = useState(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const { user } = useAuth(); const toast = useToast(); const [doc, setDoc] = useState(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const s = vendor.verification_status;
   if (s === 'verified') return <Card className="flex items-center gap-4 p-5"><BadgeCheck size={26} className="shrink-0 text-ok" /><div><h3 className="font-bold">Verified business</h3><p className="text-sm text-muted">Your “Verified” badge is shown on your public profile.</p></div></Card>;
   if (s === 'pending') return <Card className="flex items-center gap-4 p-5"><Clock size={26} className="shrink-0 text-warn" /><div><h3 className="font-bold">Verification under review</h3><p className="text-sm text-muted">We’re checking your business document. You’ll be notified of the outcome.</p></div></Card>;
   return (
     <Card className="space-y-4 p-5"><div className="flex items-start gap-4"><ShieldAlert size={26} className="shrink-0 text-brand" /><div><h3 className="font-bold">Get your business verified</h3><p className="text-sm text-muted">Upload a business registration, vendor permit or campus trading permit to earn the verified badge and build trust.</p></div></div>
-      <DocumentUploader value={doc} onChange={(v) => { setDoc(v); setErr(''); }} error={err} label="Business document" />
+      <DocumentUploader bucket={BUCKETS.vendorDocs} folder={user.id} value={doc} onChange={(v) => { setDoc(v); setErr(''); }} error={err} label="Business document" />
       <Button loading={busy} onClick={async () => { if (!doc) { setErr('Please upload a document'); return; } setBusy(true); try { const r = await vendorsApi.submitVerification(vendor.id, { document_path: doc }); toast.success(r.message); onDone(); } catch (e) { setErr(e.fieldErrors?.document_path || e.message); } finally { setBusy(false); } }}>Submit for verification</Button></Card>
   );
 }

@@ -8,6 +8,7 @@ import { Modal } from '../modals/Modal';
 import { validate } from '../../utils/validators';
 import { toInputDateTime, toInputDate, fromInputDateTime } from '../../utils/format';
 import { WEEKDAYS } from '../../constants/enums';
+import { CONFIG } from '../../constants/config';
 import { Switch } from './Fields';
 
 /**
@@ -15,7 +16,9 @@ import { Switch } from './Fields';
  * Types: text email password tel url number textarea select date datetime checkbox images image tags hours location section
  * Client validation mirrors the server messages; 422 field errors from Express are mapped back onto the fields.
  */
-export default function FormBuilder({ fields, initial = {}, onSubmit, submitLabel = 'Save', onCancel, footerExtra, id = 'form', bare }) {
+export default function FormBuilder({ fields: allFields, initial = {}, onSubmit, submitLabel = 'Save', onCancel, footerExtra, id = 'form', bare }) {
+  // Fields the real API has no column for (cover images, avatar, logos) are hidden outside demo mode.
+  const fields = useMemo(() => allFields.filter((f) => !(f.mockOnly && !CONFIG.useMockApi)), [allFields]);
   const init = useMemo(() => {
     const v = { ...initial };
     fields.forEach((f) => {

@@ -5,6 +5,7 @@ import { AuthProvider } from './context/AuthContext';
 import { NotificationsProvider } from './context/NotificationsContext';
 import { ConfirmProvider } from './components/modals/Modal';
 import AppRoutes from './routes';
+import WakeBanner from './components/common/WakeBanner';
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
             <NotificationsProvider>
               <ConfirmProvider>
                 <AppRoutes />
+                <WakeBanner />
               </ConfirmProvider>
             </NotificationsProvider>
           </AuthProvider>

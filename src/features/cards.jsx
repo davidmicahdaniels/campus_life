@@ -157,7 +157,7 @@ export function GroupCard({ item: g }) {
     <Row to={`/study-groups/${g.id}`} className="flex flex-col gap-3">
       <div className="flex items-center gap-3"><div className="min-w-0"><h3 className="truncate font-semibold group-hover:text-brand">{g.name}</h3><p className="text-xs text-muted">{g.subject}</p></div><StatusBadge status={g.status} className="ml-auto" /></div>
       <p className="line-clamp-2 text-sm text-muted">{g.description}</p>
-      <div className="mt-auto flex items-center justify-between text-xs text-subtle"><span className="flex items-center gap-1"><Users size={13} />{g.members_count}/{g.max_members} members</span>{g.my_membership ? <Badge tone="ok">Joined</Badge> : g.schedule && <span className="truncate">{g.schedule}</span>}</div>
+      <div className="mt-auto flex items-center justify-between text-xs text-subtle"><span className="flex items-center gap-1"><Users size={13} />{g.max_members ? `${g.members_count}/${g.max_members}` : g.members_count} members</span>{g.my_membership ? <Badge tone="ok">Joined</Badge> : g.schedule && <span className="truncate">{g.schedule}</span>}</div>
     </Row>
   );
 }
