@@ -1,13 +1,23 @@
 import { api } from './client';
+import { normalizeAdminDashboard, contentTypeToApi } from './adapters';
 export const adminApi = {
-  dashboard: () => api.get('/admin/dashboard'),
+  /** Documented dashboard is just counts; recent verifications/reports are composed from the list endpoints. */
+  dashboard: async () => {
+    const r = await api.get('/admin/dashboard');
+    if (r.data?.totals) return r; // mock shape
+    const [v, rep] = await Promise.all([
+      api.get('/admin/verifications', { status: 'pending', limit: 5 }).catch(() => ({ data: [] })),
+      api.get('/admin/reports', { status: 'open', limit: 5 }).catch(() => ({ data: [] })),
+    ]);
+    return { ...r, data: normalizeAdminDashboard(r.data, { pending: v.data, reports: rep.data }) };
+  },
   users: (query) => api.get('/admin/users', query),
   user: (id) => api.get(`/admin/users/${id}`),
   setUserStatus: (id, body) => api.patch(`/admin/users/${id}/status`, body), // { status, reason }
   verifications: (query) => api.get('/admin/verifications', query),
   verification: (id) => api.get(`/admin/verifications/${id}`),
   reviewVerification: (id, body) => api.patch(`/admin/verifications/${id}`, body), // { status, review_note }
-  reports: (query) => api.get('/admin/reports', query),
+  reports: (query) => api.get('/admin/reports', query && query.content_type ? { ...query, content_type: contentTypeToApi(query.content_type) } : query),
   report: (id) => api.get(`/admin/reports/${id}`),
   submitReport: (body) => api.post('/admin/reports', body),
   updateReport: (id, body) => api.patch(`/admin/reports/${id}`, body),

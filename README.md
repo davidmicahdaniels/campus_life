@@ -40,3 +40,9 @@ Everything uses the documented `/api/v1` endpoints. Gaps in the spec were filled
 - **Colour:** one brand blue `#08679f` on white and cool neutrals, deep ink text, functional status colours (green/amber/red). No gradients anywhere; dark mode uses a lightened blue on a deep blue-grey. All tokens live in `src/styles/index.css`.
 - **Surfaces:** flat, hairline borders, no card shadows or blur. Cards are used for media (listings, accommodation, food) and form panels; announcements, events, opportunities, services, groups and organisations are ruled list rows.
 - **Shape:** 6px controls, 8px panels, square-ish badges; avatars are the only circles.
+
+
+## Connecting to the real backend
+
+The app runs against an in-browser mock by default. To use the real API see `docs/BACKEND_INTEGRATION_PLAN.md` (checklist at the top) and `.env.example`.
+Short version: set `VITE_USE_MOCK_API=false`, the API base URL, the Supabase URL and anon key, then run `npm test` and `npm run check:live`.

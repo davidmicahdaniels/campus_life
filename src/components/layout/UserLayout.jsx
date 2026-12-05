@@ -1,3 +1,4 @@
+import { CONFIG } from '../../constants/config';
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Bell, Menu, X, ShieldAlert, MoreHorizontal } from 'lucide-react';
@@ -18,7 +19,7 @@ export default function UserLayout() {
   const [bannerOff, setBannerOff] = useState(() => sessionStorage.getItem('cl_vbanner') === '1');
   const loc = useLocation();
   useEffect(() => { setDrawer(false); window.scrollTo(0, 0); }, [loc.pathname]);
-  const nav = USER_NAV.filter((n) => !n.roles || n.roles.some((r) => user.roles.includes(r)));
+  const nav = USER_NAV.filter((n) => !n.roles || (n.openToAll && !CONFIG.useMockApi) || n.roles.some((r) => user.roles.includes(r)));
   const messagesPage = loc.pathname.startsWith('/messages');
 
   return (

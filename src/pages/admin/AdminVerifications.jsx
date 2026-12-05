@@ -10,6 +10,7 @@ import { Textarea } from '../../components/forms/Fields';
 import { Skeleton } from '../../components/loaders/Skeletons';
 import Button from '../../components/common/Button';
 import { adminApi } from '../../services/api';
+import { CONFIG } from '../../constants/config';
 import { signedUrl, isPdfPath } from '../../services/supabase/storage';
 import { useApi, useDocumentTitle } from '../../hooks/useApi';
 import { useListParams } from '../../hooks/useListParams';
@@ -20,7 +21,11 @@ function Review({ id, onClose, onChanged }) {
   const toast = useToast(); const confirm = useConfirm();
   const { data: v, loading, error, reload } = useApi(() => adminApi.verification(id), [id]);
   const [url, setUrl] = useState(null); const [note, setNote] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState('');
-  useEffect(() => { setUrl(null); if (v?.document_path) signedUrl(v.document_path, 300).then(setUrl).catch(() => setUrl('')); }, [v?.document_path]);
+  useEffect(() => {
+    setUrl(null);
+    if (v?.document_url) { setUrl(v.document_url); return; } // backend already signed it (valid ~10 min)
+    if (v?.document_path) signedUrl(v.document_path, 300).then(setUrl).catch(() => setUrl(''));
+  }, [v?.document_path, v?.document_url]);
   async function decide(status) {
     if (status === 'rejected' && !note.trim()) { setErr('A note explaining the rejection is required'); return; }
     if (status === 'approved' && !(await confirm({ title: 'Approve verification?', message: `${v.student.full_name} will be marked as a verified student.`, confirmLabel: 'Approve' }))) return;
@@ -32,8 +37,8 @@ function Review({ id, onClose, onChanged }) {
       {error ? <ErrorState error={error} onRetry={reload} /> : loading || !v ? <Skeleton className="h-80" /> : (
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-3"><PersonChip person={v.student} link={false} size="lg" sub={v.student.email} /><StatusBadge status={v.status} /></div>
-          <div className="grid gap-x-4 rounded-lg bg-surface-2 px-4 py-2 sm:grid-cols-2"><KV label="Department">{v.student.department}</KV><KV label="Faculty">{v.student.faculty}</KV><KV label="Phone">{v.student.phone}</KV><KV label="Submitted">{fmtDateTime(v.created_at)}</KV></div>
-          <div><p className="mb-2 text-sm font-semibold">Submitted document <span className="font-normal text-subtle">(private · expires in 5 min)</span></p>
+          <div className="grid gap-x-4 rounded-lg bg-surface-2 px-4 py-2 sm:grid-cols-2"><KV label="Department">{v.student.department}</KV><KV label="Level">{v.student.level}</KV><KV label="Submitted">{fmtDateTime(v.created_at)}</KV></div>
+          <div><p className="mb-2 text-sm font-semibold">Submitted document <span className="font-normal text-subtle">(private · link expires in a few minutes)</span></p>
             {url === null ? <Skeleton className="h-56" /> : !url ? <p className="rounded-md bg-bad-soft p-4 text-sm text-bad">Could not load the document.</p> : isPdfPath(v.document_path) ? <a href={url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-lg border border-line p-4 font-semibold text-brand"><FileText size={22} />Open PDF in new tab<ExternalLink size={15} /></a>
               : <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-line bg-surface-2"><img src={url} alt="Verification document" className="max-h-96 w-full object-contain" /></a>}</div>
           {v.status === 'pending' ? (
@@ -61,7 +66,7 @@ export default function AdminVerifications() {
     <>
       <PageHeader title="Student verifications" subtitle="Approve or reject student proof-of-enrolment documents." />
       <Tabs className="mb-5" value={params.status || 'all'} onChange={(s) => setParams({ status: s === 'all' ? 'all' : s })} tabs={[{ value: 'pending', label: 'Pending' }, { value: 'approved', label: 'Approved' }, { value: 'rejected', label: 'Rejected' }, { value: 'all', label: 'All' }]} />
-      <FilterBar params={params} setParams={setParams} searchPlaceholder="Search student name or email…" />
+      <FilterBar search={CONFIG.useMockApi} params={params} setParams={setParams} searchPlaceholder="Search student name or email…" />
       <ResourceList fetcher={(q) => adminApi.verifications({ ...q, status: q.status === 'all' ? '' : q.status })} params={params} setParams={setParams} refreshKey={v} limit={10} hasFilters={params.status !== 'pending' || !!params.q}
         empty={{ icon: FileCheck2, title: 'Nothing to review', message: 'New requests will appear here.' }} renderBody={({ items }) => <DataTable columns={cols} rows={items} onRowClick={(r) => setOpenId(r.id)} />} />
       {openId && <Review id={openId} onClose={() => setOpenId(null)} onChanged={() => setV((x) => x + 1)} />}

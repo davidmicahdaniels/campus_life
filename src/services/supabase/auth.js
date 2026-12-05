@@ -45,6 +45,7 @@ const mock = {
     if (!u.email_confirmed) throw authErr('Email not confirmed. Check your inbox for the verification link.');
     return setMockSession(u);
   },
+  async refreshSession() { return mockSession(); },
   async signOut() { setMockSession(null); },
   async resetPassword(email) {
     const u = mockUsers().find((x) => x.email.toLowerCase() === email.toLowerCase());
@@ -81,6 +82,7 @@ const real = {
     if (error) throw error;
     return norm(data.session);
   },
+  async refreshSession() { const sb = await getSupabase(); const { data, error } = await sb.auth.refreshSession(); if (error) throw error; return norm(data.session); },
   async signOut() { const sb = await getSupabase(); await sb.auth.signOut(); },
   async resetPassword(email) {
     const sb = await getSupabase();
@@ -97,6 +99,7 @@ const provider = USE_SUPABASE ? real : mock;
 export const authProvider = USE_SUPABASE ? 'supabase' : 'mock';
 export const getSession = () => provider.getSession();
 export const getAccessToken = async () => (await provider.getSession())?.access_token ?? null;
+export const refreshAccessToken = async () => (await provider.refreshSession())?.access_token ?? null;
 export const signUp = (p) => provider.signUp(p);
 export const signIn = (p) => provider.signIn(p);
 export const signOut = () => provider.signOut();

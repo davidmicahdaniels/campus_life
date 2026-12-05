@@ -7,7 +7,7 @@ export const accFields = [
   { name: 'available_rooms', label: 'Rooms available', type: 'number', min: 0, step: 1, required: true, half: true, default: 1 },
   { name: 'address', label: 'Address', required: true, max: 200, half: true },
   { name: 'description', label: 'Description', type: 'textarea', required: true, min: 10, max: 3000, rows: 5 },
-  { name: 'amenities', label: 'Amenities', type: 'tags', placeholder: 'Water, security, Wi-Fi… press Enter', hint: 'Add each amenity and press Enter.' },
+  { name: 'amenities', label: 'Amenities', type: 'tags', placeholder: 'Water, security, Wi-Fi… press Enter', hint: 'Add each amenity and press Enter.', mockOnly: true },
   { name: 'latitude', lngName: 'longitude', label: 'Location on map', type: 'location' },
   { name: 'images', label: 'Photos', type: 'images', bucket: BUCKETS.accommodation, maxImages: 6 },
 ];

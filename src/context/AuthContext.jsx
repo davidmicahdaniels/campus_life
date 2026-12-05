@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import * as auth from '../services/supabase/auth';
-import { studentApi, onUnauthorized, ApiError } from '../services/api';
+import { studentApi, onUnauthorized, onAccountInactive, ApiError } from '../services/api';
+
+/** Backend: a brand-new user gets 403 "Profile not found. Please complete your profile first." (not 404). */
+const isNoProfile = (e) => e instanceof ApiError && (e.status === 404 || (e.status === 403 && /profile not found|complete your profile/i.test(e.message)));
 
 /**
  * status: 'loading' | 'anon' | 'needs_profile' | 'blocked' | 'ready'
@@ -23,7 +26,7 @@ export function AuthProvider({ children }) {
       if (loadingFor.current !== sess.user.id) return;
       setUser(data); setStatus('ready');
     } catch (e) {
-      if (e instanceof ApiError && e.status === 404) { setUser(null); setStatus('needs_profile'); }
+      if (isNoProfile(e)) { setUser(null); setStatus('needs_profile'); }
       else if (e instanceof ApiError && e.status === 403) { setUser(null); setBlockedMessage(e.message); setStatus('blocked'); }
       else if (e instanceof ApiError && e.status === 401) { await auth.signOut(); }
       else { setUser(null); setBlockedMessage(e.message || 'Could not reach the server.'); setStatus('blocked'); }
@@ -35,6 +38,7 @@ export function AuthProvider({ children }) {
     auth.getSession().then((s) => { if (!alive) return; setSession(s); loadProfile(s); });
     const off = auth.onAuthChange((s) => { setSession(s); loadProfile(s); });
     onUnauthorized(() => { auth.signOut(); });
+    onAccountInactive((msg) => { setUser(null); setBlockedMessage(msg || 'Your account is not active.'); setStatus('blocked'); });
     return () => { alive = false; off(); };
   }, [loadProfile]);
 

@@ -9,7 +9,7 @@ import { useListParams } from '../../hooks/useListParams';
 import { MODERATION_ACTIONS, labelOf } from '../../constants/enums';
 import { fmtDateTime, truncate } from '../../utils/format';
 
-const TONE = { hide_content: 'warn', restore_content: 'ok', warn_user: 'warn', suspend_user: 'bad', ban_user: 'bad', restore_user: 'ok', dismiss: 'neutral' };
+const TONE = { hide_content: 'warn', remove_content: 'bad', restore_content: 'ok', warn_user: 'warn', suspend_user: 'bad', ban_user: 'bad', restore_user: 'ok', dismiss: 'neutral' };
 export default function AdminModeration() {
   useDocumentTitle('Moderation log · Admin');
   const [params, setParams] = useListParams({});
@@ -23,7 +23,7 @@ export default function AdminModeration() {
   return (
     <>
       <PageHeader title="Moderation log" subtitle="An audit trail of who did what, to what, and when." />
-      <FilterBar params={params} setParams={setParams} searchPlaceholder="Search reasons or admins…" filters={[{ name: 'action', label: 'Action', options: MODERATION_ACTIONS }]} />
+      <FilterBar search={false} params={params} setParams={setParams} searchPlaceholder="Search reasons or admins…" filters={[{ name: 'action', label: 'Action', options: MODERATION_ACTIONS }]} />
       <ResourceList fetcher={adminApi.moderation} params={params} setParams={setParams} limit={15} empty={{ icon: ScrollText, title: 'No moderation actions yet' }} renderBody={({ items }) => <DataTable columns={cols} rows={items} />} />
     </>
   );
