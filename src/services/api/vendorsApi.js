@@ -1,6 +1,7 @@
 import { api } from './client';
+import { vendorQueryToApi } from './adapters';
 export const vendorsApi = {
-  list: (query) => api.get('/vendors', query),
+  list: (query) => api.get('/vendors', vendorQueryToApi(query)),
   me: () => api.get('/vendors/me'),
   create: (body) => api.post('/vendors', body),
   updateMe: (body) => api.patch('/vendors/me', body),

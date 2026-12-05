@@ -9,18 +9,36 @@ and compares what the UI consumes with the documented responses. Result today: *
 
 ## 0. Status
 
+Everything that can be built and verified without the live server is done.
+
 | Phase | State |
 |-------|-------|
-| 1 Adapter layer | **Done** - `src/services/api/adapters.js`, applied centrally in `client.js` (pages untouched) |
+| 1 Adapter layer | **Done** - `src/services/api/adapters.js`, applied centrally in `client.js` (responses, request bodies and query strings) |
 | 2 Client behaviour | **Done** - 65s timeout, one retry for GET on network/502-504, 401 refresh-and-retry once, 429 message, "waking the server" banner, inactive-account 403 handler |
-| 3 Auth and onboarding | **Done** - 403 "Profile not found" -> onboarding, verification merged from `/verification/me`, `user_id` for conversations, verification path without bucket, university picker only with real UUIDs (`VITE_UNIVERSITIES`), `post-media` bucket |
-| 0 Real server check | **Blocked** - needs Supabase keys, backend CORS, university UUIDs |
-| 4 Admin side, 5 Storage, 6 Release | Not started |
+| 3 Auth and onboarding | **Done** - 403 "Profile not found" -> onboarding, verification merged from `/verification/me`, `user_id` for conversations, verification path without bucket, university picker only with real UUIDs (`VITE_UNIVERSITIES`) |
+| 4 Admin side | **Done** - reports (content types, free-text reason), moderation actions (hide, remove, warn, suspend, dismiss), account status (active, suspended, deleted), documented filters only, reduced dashboard, "drafts not listed" notice |
+| 5 Storage and forms | **Done** - `post-media`, `vendor-documents/<profile id>/`, auth-user-id folder for verification; fields the API has no column for (event cover, avatar, logos, categories, schedule...) are hidden in real mode; enums limited to documented values |
+| 6 Tests and release | **Done** - `npm test`, `npm run check:live`, go-live checklist below |
+| 0 Real server check | **Blocked on you** - needs Supabase keys, CORS, university UUIDs |
 
-Tests: `npm run test:adapters` (15 unit tests on documented payloads) and `scripts/integration-e2e.cjs` (app in real-API mode against a fake server that answers as the document says; 9 checks: onboarding on 403, profile create, token, verification merge, post counts, 401 retry, 429, conversation body). `scripts/doc-conformance.cjs` still reports the raw in-browser mock against the document; its remaining failures are exactly the shapes the adapters convert.
+### Tests
+- `npm test` runs everything: 29 adapter unit tests, a production build, 49 end-to-end checks and a demo-mode smoke run.
+- `scripts/integration-e2e.cjs` drives the app in real-API mode against `scripts/fake-backend.cjs`, a fake server that answers exactly as the reference documents. It covers onboarding on 403, profile create, token, verification merge, 401 retry, 429, request bodies, 29 user screens and 7 admin screens.
+- `npm run check:live` (with `API_TOKEN=<supabase access_token>`) checks the real server against the same documented shapes. Run it first when the backend is reachable; paste the output back and the adapters can be adjusted in one place.
 
-Found while testing: the documented `/dashboard` has no counters, so the four home counters are now composed from `meta.total` of `/events/my-registrations`, `/marketplace/mine`, `/study-groups/mine`, `/organizations/mine`.
-Still open: study groups have no `max_members`, `schedule` or `meeting_place` in the document (the UI hides those when absent); the public profile has no verified tick; notification field names are unconfirmed.
+### Go-live checklist
+1. Netlify/Vercel env: `VITE_USE_MOCK_API=false`, `VITE_API_BASE_URL=https://campus-life-backend-k2rd.onrender.com/api/v1`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_UNIVERSITIES=[{"id":"<uuid>","name":"..."}]`.
+2. Backend: add the deployed origin (no trailing slash) to CORS.
+3. Supabase Storage buckets with public read where needed: `marketplace-images`, `accommodation-images`, `post-media`, `organization-logos`; private: `verification-documents` (folder = auth user id) and `vendor-documents` (folder = profile id). Authenticated users need insert on their own folder.
+4. Supabase Auth: site URL and redirect URLs for `/login` and `/reset-password`.
+5. Run `npm run check:live`, then sign up a new user end to end (sign-up, email confirm, onboarding, verification upload) and an admin review.
+
+### Known limits (document gaps, not code gaps)
+- Hidden in real mode: event cover image, profile avatar, food/vendor images, study-group size/schedule/place, organization category, roommate title and gender, accommodation amenities.
+- Admin: no draft/scheduled announcement list, no vendor-approval endpoint, no scheduling field (the API supports `published_at`; add a picker when wanted), no per-user activity or history.
+- Public profile has no verified tick, stats or groups; seller listings are filtered client-side from the first 100 listings.
+- Notification field names are unconfirmed; the adapter accepts the likely variants.
+- Events "Organizing" tab filters the first 100 events client-side (no `mine` endpoint).
 
 ## 1. Verdict
 

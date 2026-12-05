@@ -227,7 +227,7 @@ route('GET', '/admin/users/:id', ({ params }) => {
 }, { auth: 'admin' });
 route('PATCH', '/admin/users/:id/status', ({ me, params, body }) => {
   const p = profileById(params.id) || fail(404, 'User not found');
-  const d = validateBody(body, { status: { required: true, in: ['active', 'suspended', 'banned'] }, reason: { max: 300 } });
+  const d = validateBody(body, { status: { required: true, in: ['active', 'suspended', 'deleted', 'banned'] }, reason: { max: 300 } });
   if (p.id === me.id) fail(403, 'You cannot change your own account status');
   if (rolesOf(p.id).includes('admin')) fail(403, 'Administrator accounts cannot be modified here');
   if (d.status !== 'active' && !d.reason) fail(422, 'Validation failed', [{ field: 'reason', message: 'A reason is required to suspend or ban an account' }]);
@@ -263,7 +263,7 @@ route('GET', '/admin/moderation', ({ query }) => {
   return list(rows.sort(byNewest()).map((m) => ({ ...m, admin: person(m.admin_id), target: m.target_type ? { type: m.target_type, ...preview(m.target_type, m.target_id) } : null })), query);
 }, { auth: 'admin' });
 route('POST', '/admin/moderation/actions', ({ me, body }) => {
-  const d = validateBody(body, { action: { required: true, in: ['hide_content', 'restore_content', 'warn_user', 'suspend_user', 'ban_user', 'dismiss'] }, reason: { required: true, min: 5, max: 500 }, report_id: {}, target_type: { in: Object.keys(CONTENT) }, target_id: {} });
+  const d = validateBody(body, { action: { required: true, in: ['hide_content', 'remove_content', 'restore_content', 'warn_user', 'suspend_user', 'ban_user', 'dismiss'] }, reason: { required: true, min: 5, max: 500 }, report_id: {}, target_type: { in: Object.keys(CONTENT) }, target_id: {} });
   const report = d.report_id ? find('reports', d.report_id, 'Report') : null;
   const targetType = d.target_type || report?.content_type; const targetId = d.target_id || report?.content_id;
   const c = CONTENT[targetType]; const row = c && db[c.table].find((r) => r.id === targetId);
@@ -271,7 +271,7 @@ route('POST', '/admin/moderation/actions', ({ me, body }) => {
   const ownerId = row ? row[c.owner] : null;
   if (ownerId && rolesOf(ownerId).includes('admin') && d.action !== 'dismiss') fail(403, 'Administrator accounts cannot be moderated');
   // apply atomically (single synchronous block ≈ transaction)
-  if (d.action === 'hide_content') row.status = c.hide;
+  if (d.action === 'hide_content' || d.action === 'remove_content') row.status = c.hide;
   if (d.action === 'restore_content') row.status = c.show;
   if (d.action === 'suspend_user' || d.action === 'ban_user') { const u = profileById(ownerId); u.status = d.action === 'ban_user' ? 'banned' : 'suspended'; }
   if (d.action === 'warn_user') notify(ownerId, 'system', 'Official warning from moderators', d.reason, targetId, targetType);

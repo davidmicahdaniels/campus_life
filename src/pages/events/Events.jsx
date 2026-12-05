@@ -1,3 +1,4 @@
+import { CONFIG } from '../../constants/config';
 import { CalendarDays } from 'lucide-react';
 import CrudPage from '../../features/CrudPage';
 import { EventCard } from '../../features/cards';
@@ -15,7 +16,7 @@ function MyRegistrations({ params, setParams, refreshKey }) {
 }
 function Organizing({ params, setParams, refreshKey }) {
   const { user } = useAuth();
-  return <ResourceList fetcher={(q) => eventsApi.list({ ...q, owner_id: user.id, when: 'all' })} params={params} setParams={setParams} gridClass={GRID} refreshKey={refreshKey} hasFilters={false} limit={12}
+  return <ResourceList fetcher={async (q) => { if (CONFIG.useMockApi) return eventsApi.list({ ...q, owner_id: user.id, when: 'all' }); const r = await eventsApi.list({ when: 'all', limit: 100 }); const mine = (r.data || []).filter((e) => e.organizer?.id === user.id); return { ...r, data: mine, meta: { page: 1, limit: mine.length || 1, total: mine.length, totalPages: 1 } }; }} params={params} setParams={setParams} gridClass={GRID} refreshKey={refreshKey} hasFilters={false} limit={12}
     renderItem={(e) => <EventCard key={e.id} item={e} />} empty={{ icon: CalendarDays, title: 'You’re not organizing any events', message: 'Create an event and manage registrations here.' }} />;
 }
 
