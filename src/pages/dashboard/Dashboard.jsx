@@ -55,10 +55,10 @@ export default function Dashboard() {
       <VerificationCard status={d.verification_status} note={null} />
 
       <StatStrip>
-        <Stat label="Events registered" value={d.summary.registered_events}  to="/events?tab=registered" />
-        <Stat label="My active listings" value={d.summary.my_listings} to="/marketplace?tab=mine" />
-        <Stat label="Study groups" value={d.summary.study_groups}  to="/study-groups?tab=mine" />
-        <Stat label="Organizations" value={d.summary.organizations}  to="/organizations?tab=mine" />
+        <Stat label="Events registered" value={d.summary.registered_events ?? '—'}  to="/events?tab=registered" />
+        <Stat label="My active listings" value={d.summary.my_listings ?? '—'} to="/marketplace?tab=mine" />
+        <Stat label="Study groups" value={d.summary.study_groups ?? '—'}  to="/study-groups?tab=mine" />
+        <Stat label="Organizations" value={d.summary.organizations ?? '—'}  to="/organizations?tab=mine" />
         <Stat label="Unread alerts" value={unread}  to="/notifications" />
       </StatStrip>
 

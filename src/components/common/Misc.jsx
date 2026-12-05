@@ -27,7 +27,7 @@ export function MessageButton({ userId, label = 'Message', variant = 'primary', 
   if (!user || userId === user.id) return null;
   return <Button variant={variant} size={size} loading={busy} icon={MessageCircle} className={clsx(full && 'w-full', className)} onClick={async () => {
     setBusy(true);
-    try { const { data } = await messagesApi.openConversation({ participant_id: userId }); nav(`/messages/${data.id}`); } catch (e) { toast.error(e.message); } finally { setBusy(false); }
+    try { const { data } = await messagesApi.openConversation({ user_id: userId }); nav(`/messages/${data.id}`); } catch (e) { toast.error(e.message); } finally { setBusy(false); }
   }}>{label}</Button>;
 }
 

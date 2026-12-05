@@ -21,19 +21,19 @@ export default function AdminDashboard() {
       <PageHeader title={`Welcome back, ${user.full_name.split(' ')[0]}`} subtitle="Here’s the state of Campus Life right now." />
       <StatStrip>
         <Stat label="Total users" value={t.users} icon={Users} hint={`${t.suspended_users} suspended/banned`} />
-        <Stat label="Verified students" value={t.verified_users} icon={BadgeCheck} tone="ok" hint={`${Math.round((t.verified_users / Math.max(1, t.users)) * 100)}% of users`} />
+        <Stat label={d.limited ? 'Active users' : 'Verified students'} value={d.limited ? t.active_users : t.verified_users} icon={BadgeCheck} tone="ok" hint={d.limited ? `${t.deleted_users} deleted` : `${Math.round((t.verified_users / Math.max(1, t.users)) * 100)}% of users`} />
         <Stat label="Pending verifications" value={t.pending_verifications} icon={FileCheck2} tone="warn" to="/admin/verifications" />
         <Stat label="Open reports" value={t.open_reports} icon={Flag} tone="bad" to="/admin/reports" />
       </StatStrip>
-      <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-3">
+      {!d.limited && <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-3">
         {[[ShoppingBag, t.listings, 'Listings'], [CalendarDays, t.events, 'Events'], [MessagesSquare, t.posts, 'Posts'], [Building2, t.accommodations, 'Accommodation'], [GraduationCap, t.groups, 'Study groups'], [Store, t.vendors, 'Businesses']].map(([I, n, l]) => (
           <div key={l} className="flex items-baseline gap-2"><p className="text-lg font-bold">{n}</p><p className="text-sm text-muted">{l}</p></div>))}
-      </div>
-      <div className="mt-6 grid gap-6 xl:grid-cols-3">
+      </div>}
+      {!d.limited && <div className="mt-6 grid gap-6 xl:grid-cols-3">
         <Card className="p-5 xl:col-span-2"><h2 className="mb-4 text-lg font-bold">Activity · last 14 days</h2>
           <LineChart series={[{ name: 'New users', color: 'var(--brand)', data: d.activity.users }, { name: 'Posts', color: 'var(--fg)', data: d.activity.posts }, { name: 'Listings', color: '#5aa6cf', data: d.activity.listings }, { name: 'Event sign-ups', color: 'var(--fg-subtle)', data: d.activity.registrations }]} /></Card>
         <Card className="p-5"><h2 className="mb-4 text-lg font-bold">Content by type</h2><BarList items={d.content_breakdown} /><p className="mt-5 flex items-center gap-2 text-xs text-subtle"><Handshake size={14} />{t.organizations} organizations · {t.opportunities} opportunities</p></Card>
-      </div>
+      </div>}
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Section title="Awaiting verification" action={<Link to="/admin/verifications" className="flex items-center gap-1 text-sm font-semibold text-brand">Review all <ArrowRight size={15} /></Link>}>
           <Card className="divide-y divide-line">{d.recent_verifications.length ? d.recent_verifications.map((v) => <Link key={v.id} to="/admin/verifications" className="flex items-center justify-between gap-3 p-4 hover:bg-surface-2"><PersonChip person={v.student} link={false} sub={v.student.email} /><span className="shrink-0 text-xs text-subtle">{timeAgo(v.created_at)}</span></Link>) : <EmptyState compact title="All caught up" message="No pending verification requests." className="m-4 border-0" />}</Card>

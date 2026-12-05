@@ -7,6 +7,21 @@ and compares what the UI consumes with the documented responses. Result today: *
 > The live backend could not be reached from the build sandbox (egress blocked), so nothing here was tested against
 > real responses. Every finding compares the document to the frontend. Phase 0 below validates against the real server.
 
+## 0. Status
+
+| Phase | State |
+|-------|-------|
+| 1 Adapter layer | **Done** - `src/services/api/adapters.js`, applied centrally in `client.js` (pages untouched) |
+| 2 Client behaviour | **Done** - 65s timeout, one retry for GET on network/502-504, 401 refresh-and-retry once, 429 message, "waking the server" banner, inactive-account 403 handler |
+| 3 Auth and onboarding | **Done** - 403 "Profile not found" -> onboarding, verification merged from `/verification/me`, `user_id` for conversations, verification path without bucket, university picker only with real UUIDs (`VITE_UNIVERSITIES`), `post-media` bucket |
+| 0 Real server check | **Blocked** - needs Supabase keys, backend CORS, university UUIDs |
+| 4 Admin side, 5 Storage, 6 Release | Not started |
+
+Tests: `npm run test:adapters` (15 unit tests on documented payloads) and `scripts/integration-e2e.cjs` (app in real-API mode against a fake server that answers as the document says; 9 checks: onboarding on 403, profile create, token, verification merge, post counts, 401 retry, 429, conversation body). `scripts/doc-conformance.cjs` still reports the raw in-browser mock against the document; its remaining failures are exactly the shapes the adapters convert.
+
+Found while testing: the documented `/dashboard` has no counters, so the four home counters are now composed from `meta.total` of `/events/my-registrations`, `/marketplace/mine`, `/study-groups/mine`, `/organizations/mine`.
+Still open: study groups have no `max_members`, `schedule` or `meeting_place` in the document (the UI hides those when absent); the public profile has no verified tick; notification field names are unconfirmed.
+
 ## 1. Verdict
 
 The document is detailed and consistent enough to build against: endpoints, bodies, status codes, pagination and

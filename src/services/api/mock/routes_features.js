@@ -214,7 +214,7 @@ route('GET', '/posts', (ctx) => list(db.posts.filter((p) => p.status === 'publis
 route('GET', '/posts/:id', (ctx) => { const p = find('posts', ctx.params.id, 'Post'); if (p.status !== 'published' && p.author_id !== ctx.me.id && !ctx.roles.includes('admin')) fail(404, 'Post not found'); return res(postView(p, ctx)); });
 route('POST', '/posts', (ctx) => {
   const d = validateBody(ctx.body, { content: { required: true, min: 1, max: 2000 }, media: { type: 'array' } });
-  (d.media || []).forEach((m) => { if (!m.startsWith('community-media/')) fail(422, 'Validation failed', [{ field: 'media', message: 'Invalid media path' }]); });
+  (d.media || []).forEach((m) => { if (!m.startsWith('post-media/')) fail(422, 'Validation failed', [{ field: 'media', message: 'Invalid media path' }]); });
   if ((d.media || []).length > 4) fail(422, 'Validation failed', [{ field: 'media', message: 'You can attach at most 4 images' }]);
   const p = { id: uid(), author_id: ctx.me.id, university_id: ctx.me.university_id, media: [], status: 'published', ...d, created_at: now(), updated_at: now() };
   db.posts.push(p); save(); return created(postView(p, ctx), 'Post created successfully');
@@ -337,9 +337,9 @@ const convView = (c, me) => { const other = members(c.id).find((u) => u !== me.i
 const assertMember = (cid, me) => { find('conversations', cid, 'Conversation'); if (!members(cid).includes(me.id)) fail(403, 'You are not a member of this conversation'); };
 route('GET', '/conversations', ({ me, query }) => list(db.conversations.filter((c) => members(c.id).includes(me.id)).map((c) => convView(c, me)).sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)), { limit: 50, ...query }));
 route('POST', '/conversations', ({ me, body }) => {
-  const d = validateBody(body, { participant_id: { required: true, label: 'Participant' } });
-  if (d.participant_id === me.id) fail(422, 'Validation failed', [{ field: 'participant_id', message: 'You cannot message yourself' }]);
-  const other = profileById(d.participant_id) || fail(404, 'User not found');
+  const d = validateBody(body, { user_id: { required: true, label: 'User' } });
+  if (d.user_id === me.id) fail(422, 'Validation failed', [{ field: 'user_id', message: 'You cannot message yourself' }]);
+  const other = profileById(d.user_id) || fail(404, 'User not found');
   if (other.status !== 'active') fail(409, 'This user cannot receive messages');
   const ex = db.conversations.find((c) => { const m = members(c.id); return m.length === 2 && m.includes(me.id) && m.includes(other.id); });
   if (ex) return res(convView(ex, me), { message: 'Conversation found' });
