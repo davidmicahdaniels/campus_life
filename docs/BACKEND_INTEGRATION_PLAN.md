@@ -19,12 +19,23 @@ Everything that can be built and verified without the live server is done.
 | 4 Admin side | **Done** - reports (content types, free-text reason), moderation actions (hide, remove, warn, suspend, dismiss), account status (active, suspended, deleted), documented filters only, reduced dashboard, "drafts not listed" notice |
 | 5 Storage and forms | **Done** - `post-media`, `vendor-documents/<profile id>/`, auth-user-id folder for verification; fields the API has no column for (event cover, avatar, logos, categories, schedule...) are hidden in real mode; enums limited to documented values |
 | 6 Tests and release | **Done** - `npm test`, `npm run check:live`, go-live checklist below |
-| 0 Real server check | **Blocked on you** - needs Supabase keys, CORS, university UUIDs |
+| 0 Real server check | **Partly done** - the route check below ran against the live server (no login needed). The response-shape check (`npm run check:live`) still needs a Supabase access token, CORS and the university UUIDs |
 
 ### Tests
-- `npm test` runs everything: 29 adapter unit tests, a production build, 49 end-to-end checks and a demo-mode smoke run.
+- `npm test` runs everything: 29 adapter unit tests, a production build, 51 end-to-end checks and a demo-mode smoke run.
 - `scripts/integration-e2e.cjs` drives the app in real-API mode against `scripts/fake-backend.cjs`, a fake server that answers exactly as the reference documents. It covers onboarding on 403, profile create, token, verification merge, 401 retry, 429, request bodies, 29 user screens and 7 admin screens.
 - `npm run check:live` (with `API_TOKEN=<supabase access_token>`) checks the real server against the same documented shapes. Run it first when the backend is reachable; paste the output back and the adapters can be adjusted in one place.
+
+### Live route check (5 December 2026)
+`npm run check:routes` asks the deployed backend whether each documented endpoint exists. It needs no login: 401 or 403 means the route exists, 404 "Route not found" means the server does not have it.
+
+| Module | Routes on the live server |
+|--------|---------------------------|
+| Health, students, verification, dashboard, announcements, directory, notifications, marketplace, events, services, food vendors, accommodations, roommates, opportunities | all present |
+| Admin | dashboard, users, verifications, announcements, directory present; **reports and moderation missing** |
+| Study groups, organizations, vendors, community posts, conversations and messages | **missing (404 on every route)** |
+
+So the document describes endpoints that the deployed server does not have yet. Until the backend is redeployed with them, the app shows "This feature is not available on the server yet." on those screens (`ApiError.unavailable`, covered by the end-to-end test) instead of a broken page. Run `npm run check:routes` again after each backend deploy; it exits 1 while any documented route is missing.
 
 ### Go-live checklist
 1. Netlify/Vercel env: `VITE_USE_MOCK_API=false`, `VITE_API_BASE_URL=https://campus-life-backend-k2rd.onrender.com/api/v1`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_UNIVERSITIES=[{"id":"<uuid>","name":"..."}]`.

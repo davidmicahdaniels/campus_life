@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test:adapters": "node scripts/adapter-test.mjs",
     "test": "bash scripts/run-tests.sh",
-    "check:live": "node scripts/live-check.mjs"
+    "check:live": "node scripts/live-check.mjs",
+    "check:routes": "node scripts/route-check.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

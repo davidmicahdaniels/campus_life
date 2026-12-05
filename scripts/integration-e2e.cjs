@@ -24,6 +24,7 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
     seen.push({ m, path, body, auth: req.headers()['authorization'] });
     const R = (x) => route.fulfill({ ...x, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     if (m === 'OPTIONS') return R({ status: 204, body: '' });
+    if (state.missing && state.missing.has(path)) return R(err(404, 'Route not found: ' + m + ' /api/v1' + path));
     if (state.admin) { const f = fake.handle(m, path, Object.fromEntries(u.searchParams), body, { admin: true, profile: true }); seen.push({ m, path, q: Object.fromEntries(u.searchParams), body, auth: req.headers().authorization, done: true }); return R({ status: f.status, contentType: 'application/json', body: JSON.stringify(f.body) }); }
     if (path === '/students/me') return state.profile ? R(ok(me)) : R(err(403, 'Profile not found. Please complete your profile first.'));
     if (path === '/students/profile' && m === 'POST') { state.profile = true; return R(ok(me, null, 201)); }
@@ -102,6 +103,15 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
   const adminReq = seen.filter((x) => x.done);
   check('admin lists use documented filters only (no q/role/verified)', !adminReq.some((x) => x.path.startsWith('/admin/') && x.q && ('q' in x.q || 'role' in x.q || 'verified' in x.q || 'reason' in x.q)), JSON.stringify(adminReq.filter((x) => x.q && ('q' in x.q)).slice(0, 2)));
   check('reports use /admin/reports?status=open', adminReq.some((x) => x.path === '/admin/reports' && x.q && x.q.status === 'open'), JSON.stringify([...new Set(seen.map((x) => x.path))]));
+  // 9. an endpoint the deployed server does not have yet must show a clear message, not a broken screen
+  await p.evaluate(async () => { const a = await import('/src/services/supabase/auth.js'); await a.signOut(); });
+  state.admin = false; state.profile = true; state.missing = new Set(['/study-groups']); seen.length = 0;
+  await p.goto(APP + '/login'); await p.fill('input[type=email]', 'student@campus.edu'); await p.fill('input[type=password]', 'Password123!'); await p.click('button[type=submit]'); await p.waitForTimeout(2500);
+  const before9 = errs.length;
+  await p.goto(APP + '/study-groups'); await p.waitForTimeout(2500);
+  const t9 = await p.locator('body').innerText();
+  check('a route the server does not have shows a clear message', /not available on the server yet/i.test(t9), t9.replace(/\n+/g, ' | ').slice(0, 160));
+  check('a route the server does not have causes no page error', errs.slice(before9).length === 0, errs.slice(before9)[0]);
   console.log(`\n${pass} passed, ${fail} failed`);
   await br.close(); process.exit(fail ? 1 : 0);
 })();
