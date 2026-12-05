@@ -1,5 +1,5 @@
 import { api } from './client';
-import { normalizeAdminDashboard } from './adapters';
+import { normalizeAdminDashboard, contentTypeToApi } from './adapters';
 export const adminApi = {
   /** Documented dashboard is just counts; recent verifications/reports are composed from the list endpoints. */
   dashboard: async () => {
@@ -17,7 +17,7 @@ export const adminApi = {
   verifications: (query) => api.get('/admin/verifications', query),
   verification: (id) => api.get(`/admin/verifications/${id}`),
   reviewVerification: (id, body) => api.patch(`/admin/verifications/${id}`, body), // { status, review_note }
-  reports: (query) => api.get('/admin/reports', query),
+  reports: (query) => api.get('/admin/reports', query && query.content_type ? { ...query, content_type: contentTypeToApi(query.content_type) } : query),
   report: (id) => api.get(`/admin/reports/${id}`),
   submitReport: (body) => api.post('/admin/reports', body),
   updateReport: (id, body) => api.patch(`/admin/reports/${id}`, body),

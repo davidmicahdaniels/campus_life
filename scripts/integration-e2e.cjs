@@ -4,6 +4,7 @@
  *   VITE_USE_MOCK_API=false npx vite --port 5198 &  node scripts/integration-e2e.cjs
  */
 const { chromium } = require('playwright');
+const fake = require('./fake-backend.cjs');
 const APP = process.env.APP_URL || 'http://localhost:5198';
 const ok = (data, meta = null, status = 200) => ({ status, contentType: 'application/json', body: JSON.stringify({ success: true, message: 'ok', data, meta }) });
 const err = (status, message, errors) => ({ status, contentType: 'application/json', body: JSON.stringify({ success: false, message, ...(errors ? { errors } : {}) }) });
@@ -23,6 +24,7 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
     seen.push({ m, path, body, auth: req.headers()['authorization'] });
     const R = (x) => route.fulfill({ ...x, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     if (m === 'OPTIONS') return R({ status: 204, body: '' });
+    if (state.admin) { const f = fake.handle(m, path, Object.fromEntries(u.searchParams), body, { admin: true, profile: true }); seen.push({ m, path, q: Object.fromEntries(u.searchParams), body, auth: req.headers().authorization, done: true }); return R({ status: f.status, contentType: 'application/json', body: JSON.stringify(f.body) }); }
     if (path === '/students/me') return state.profile ? R(ok(me)) : R(err(403, 'Profile not found. Please complete your profile first.'));
     if (path === '/students/profile' && m === 'POST') { state.profile = true; return R(ok(me, null, 201)); }
     if (path === '/verification/me') return R(ok({ status: 'approved' }));
@@ -34,7 +36,9 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
       return R(ok([], { page: 1, limit: 20, total: 0, totalPages: 0 }));
     }
     if (path === '/events') { state.rate = true; return R(err(429, 'Too many requests')); }
-    return R(ok([], { page: 1, limit: 20, total: 0, totalPages: 0 }));
+    const f = fake.handle(m, path, Object.fromEntries(u.searchParams), body, { admin: state.admin, profile: state.profile });
+    seen.push({ m, path, q: Object.fromEntries(u.searchParams), body, auth: req.headers().authorization, done: true });
+    return R({ status: f.status, contentType: 'application/json', body: JSON.stringify(f.body) });
   });
 
   // 1. sign in (mock auth provider; no Supabase env) -> backend says 403 Profile not found -> onboarding
@@ -76,6 +80,28 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
   check('POST /conversations body is { user_id }', conv && conv.body && conv.body.user_id === 'x' && !('participant_id' in conv.body));
 
   if (errs.length) console.log('page errors:', errs.slice(0, 3));
+
+  // 7. every user screen renders against documented payloads without crashing
+  const sweep = async (label, paths) => {
+    for (const pth of paths) {
+      const before = errs.length; await p.goto(APP + pth); await p.waitForTimeout(900);
+      const t = await p.locator('body').innerText(); const newErrs = errs.slice(before);
+      check(`${label} ${pth} renders`, newErrs.length === 0 && !/something went wrong|cannot read/i.test(t) && t.length > 40, newErrs[0] || p.url() + ' ' + t.replace(/\n+/g, ' | ').slice(0, 120));
+      if (label === 'admin' && !new RegExp(pth.replace('/admin', '/admin')).test(p.url())) check(`${label} ${pth} stays on its route`, false, p.url());
+    }
+  };
+  state.once401 = true; state.rate = false;
+  const ID = '11111111-1111-4111-8111-111111111111';
+  await sweep('user', ['/announcements', '/announcements/' + ID, '/directory', '/marketplace/' + ID, '/events/' + ID, '/services', '/services/' + ID, '/accommodation', '/accommodation/' + ID, '/roommates', '/roommates/' + ID, '/study-groups', '/study-groups/' + ID, '/community', '/food-vendors', '/food-vendors/' + ID, '/opportunities', '/opportunities/' + ID, '/messages', '/messages/c1', '/notifications', '/organizations', '/organizations/' + ID, '/businesses', '/businesses/' + ID, '/vendor-portal', '/verification', '/profile', '/settings', '/students/p2']);
+  // 8. admin side
+  await p.evaluate(async () => { const a = await import('/src/services/supabase/auth.js'); await a.signOut(); });
+  state.admin = true; seen.length = 0;
+  await p.goto(APP + '/admin/login'); await p.fill('input[type=email]', 'admin@campus.edu'); await p.fill('input[type=password]', 'Password123!'); await p.click('button[type=submit]'); await p.waitForTimeout(1800);
+  check('admin sign-in lands in /admin', /\/admin/.test(p.url()), p.url());
+  await sweep('admin', ['/admin', '/admin/users', '/admin/verifications', '/admin/reports', '/admin/moderation', '/admin/announcements', '/admin/directory']);
+  const adminReq = seen.filter((x) => x.done);
+  check('admin lists use documented filters only (no q/role/verified)', !adminReq.some((x) => x.path.startsWith('/admin/') && x.q && ('q' in x.q || 'role' in x.q || 'verified' in x.q || 'reason' in x.q)), JSON.stringify(adminReq.filter((x) => x.q && ('q' in x.q)).slice(0, 2)));
+  check('reports use /admin/reports?status=open', adminReq.some((x) => x.path === '/admin/reports' && x.q && x.q.status === 'open'), JSON.stringify([...new Set(seen.map((x) => x.path))]));
   console.log(`\n${pass} passed, ${fail} failed`);
   await br.close(); process.exit(fail ? 1 : 0);
 })();

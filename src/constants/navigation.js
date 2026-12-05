@@ -21,7 +21,7 @@ export const USER_NAV = [
   { to: '/study-groups', label: 'Study Groups', icon: GraduationCap, section: 'Connect' },
   { to: '/organizations', label: 'Clubs & Organizations', icon: Handshake, section: 'Connect' },
   { to: '/messages', label: 'Messages', icon: MessageCircle, section: 'Connect', badge: 'messages' },
-  { to: '/vendor-portal', label: 'Vendor Portal', icon: Store, section: 'My Space', roles: ['vendor', 'admin'] },
+  { to: '/vendor-portal', label: 'Vendor Portal', icon: Store, section: 'My Space', roles: ['vendor', 'admin'], openToAll: true },
 ];
 
 export const USER_MENU = [

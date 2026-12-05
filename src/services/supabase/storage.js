@@ -17,8 +17,9 @@ export const BUCKETS = {
   community: 'post-media',
   organizations: 'organization-logos',
   vendors: 'vendor-images',
+  vendorDocs: 'vendor-documents', // PRIVATE; path must be vendor-documents/<profile id>/<file>
 };
-const PRIVATE = new Set([BUCKETS.verification]);
+const PRIVATE = new Set([BUCKETS.verification, BUCKETS.vendorDocs]);
 const MAX_IMAGE_MB = 8;
 const MAX_DOC_MB = 10;
 const DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
@@ -46,12 +47,13 @@ export function validateFile(file, { kind = 'image' } = {}) {
 }
 
 /** Upload and return the storage path to hand to the API. */
-export async function uploadFile(bucket, file, { kind = 'image' } = {}) {
+/** `folder` defaults to the Supabase auth user id; vendor documents must use the profile id instead. */
+export async function uploadFile(bucket, file, { kind = 'image', folder } = {}) {
   validateFile(file, { kind });
   const session = await getSession();
   if (!session) throw new Error('You must be signed in to upload files');
   const ext = kind === 'image' ? 'jpg' : (file.name.split('.').pop() || 'bin').toLowerCase();
-  const rest = `${session.user.id}/${crypto.randomUUID()}.${ext}`;
+  const rest = `${folder || session.user.id}/${crypto.randomUUID()}.${ext}`;
   const body = kind === 'image' ? await resizeImage(file) : file;
   if (USE_SUPABASE) {
     const sb = await getSupabase();

@@ -1,3 +1,4 @@
+import { CONFIG } from '../../constants/config';
 import { useParams } from 'react-router-dom';
 import { ShoppingBag, Tag, CalendarDays, Package, ShieldCheck } from 'lucide-react';
 import { Card, Badge, StatusBadge, PersonChip } from '../../components/common/Card';
@@ -23,7 +24,7 @@ export default function ListingDetail() {
   if (loading || !l) return <PageSkeleton />;
   const mine = l.seller_id === user.id; const manage = mine || isAdmin;
   const closed = { sale: 'sold', rent: 'rented', exchange: 'exchanged' }[l.listing_type];
-  const statusOpts = LISTING_STATUS.filter((o) => ['active', 'hidden', closed].includes(o.value));
+  const statusOpts = LISTING_STATUS.filter((o) => (CONFIG.useMockApi ? ['active', 'hidden', closed] : ['active', 'sold', 'archived']).includes(o.value)); // owners cannot set `hidden` on the real API
   return (
     <>
       <BackLink to="/marketplace">Marketplace</BackLink>

@@ -8,6 +8,7 @@ import { FormModal } from '../../components/forms/FormBuilder';
 import { useConfirm } from '../../components/modals/Modal';
 import Button from '../../components/common/Button';
 import { adminApi, announcementsApi } from '../../services/api';
+import { CONFIG } from '../../constants/config';
 import { useDocumentTitle } from '../../hooks/useApi';
 import { useListParams } from '../../hooks/useListParams';
 import { useToast } from '../../context/ToastContext';
@@ -37,7 +38,8 @@ export default function AdminAnnouncements() {
   return (
     <>
       <PageHeader title="Announcements" subtitle="Publish official notices to the whole campus." actions={<Button icon={Plus} onClick={() => setEdit({})}>New announcement</Button>} />
-      <FilterBar params={params} setParams={setParams} searchPlaceholder="Search announcements…" filters={[{ name: 'status', label: 'Status', noAll: true, default: 'all', options: [{ value: 'all', label: 'All statuses' }, ...PUBLISH_STATUS] }, { name: 'priority', label: 'Priority', options: ANNOUNCEMENT_PRIORITY }]} />
+      {!CONFIG.useMockApi && <p className="mb-4 border-l-2 border-brand bg-surface-2 px-4 py-3 text-sm text-muted">This list shows live announcements only. Drafts, scheduled and archived announcements are saved but the server does not list them for admins yet.</p>}
+      <FilterBar search={CONFIG.useMockApi} params={params} setParams={setParams} searchPlaceholder="Search announcements…" filters={[...(CONFIG.useMockApi ? [{ name: 'status', label: 'Status', noAll: true, default: 'all', options: [{ value: 'all', label: 'All statuses' }, ...PUBLISH_STATUS] }] : []), { name: 'priority', label: 'Priority', options: ANNOUNCEMENT_PRIORITY }]} />
       <ResourceList fetcher={announcementsApi.list} params={params} setParams={setParams} limit={10} refreshKey={v} hasFilters={!!params.q || params.status !== 'all'} empty={{ icon: Megaphone, title: 'No announcements yet', message: 'Publish your first campus notice.', action: <Button icon={Plus} onClick={() => setEdit({})}>New announcement</Button> }} renderBody={({ items }) => <DataTable columns={cols} rows={items} onRowClick={setEdit} />} />
       {edit && <FormModal open size="lg" title={edit.id ? 'Edit announcement' : 'New announcement'} fields={fields} initial={edit.id ? edit : { priority: 'normal', status: 'published' }} submitLabel={edit.id ? 'Save changes' : 'Publish'} id="ann-form" onClose={() => setEdit(null)}
         onSubmit={async (b) => { const r = edit.id ? await adminApi.announcements.update(edit.id, b) : await adminApi.announcements.create(b); toast.success(r.message); setEdit(null); setV((x) => x + 1); }} />}

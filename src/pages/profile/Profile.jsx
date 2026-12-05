@@ -36,7 +36,7 @@ export default function Profile() {
         <Card className="p-5 sm:p-7 lg:col-span-2">
           <h2 className="mb-5 text-lg font-bold">Edit profile</h2>
           <FormBuilder id="profile-form" initial={user} submitLabel="Save changes"
-            fields={[{ name: 'avatar_path', label: 'Profile photo', type: 'image', bucket: BUCKETS.avatars, shape: 'round', hint: 'Square images work best.' }, ...profileFields()]}
+            fields={[{ name: 'avatar_path', label: 'Profile photo', type: 'image', bucket: BUCKETS.avatars, shape: 'round', hint: 'Square images work best.', mockOnly: true }, ...profileFields()]}
             onSubmit={async (v) => { await updateProfile(v); toast.success('Profile updated'); }} />
         </Card>
       </div>

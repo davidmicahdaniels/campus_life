@@ -52,12 +52,12 @@ export function ImageUploader({ bucket, value, onChange, max = 1, label, hint, e
 }
 
 /** Single private document (PDF/image) → path in the private verification bucket. */
-export function DocumentUploader({ value, onChange, label, error, hint, bucket = BUCKETS.verification }) {
+export function DocumentUploader({ value, onChange, label, error, hint, bucket = BUCKETS.verification, folder }) {
   const toast = useToast(); const input = useRef(null); const [busy, setBusy] = useState(false);
   async function handle(file) {
     if (!file) return;
     setBusy(true);
-    try { onChange(await uploadFile(bucket, file, { kind: 'document' })); } catch (e) { toast.error(e.message); } finally { setBusy(false); if (input.current) input.current.value = ''; }
+    try { onChange(await uploadFile(bucket, file, { kind: 'document', folder })); } catch (e) { toast.error(e.message); } finally { setBusy(false); if (input.current) input.current.value = ''; }
   }
   return (
     <div>

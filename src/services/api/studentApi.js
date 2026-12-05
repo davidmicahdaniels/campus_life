@@ -4,7 +4,7 @@ import { verificationStatusOf } from './adapters';
 /** The documented profile has no verification field: read it from /verification/me and merge it in. */
 async function withVerification(r) {
   if (!r?.data || r.data.verification_status !== undefined) return r;
-  let status = 'not_submitted';
+  let status = 'none';
   try { status = verificationStatusOf((await api.get('/verification/me')).data); } catch { /* non-fatal */ }
   return { ...r, data: { ...r.data, verification_status: status, is_verified: status === 'approved' } };
 }

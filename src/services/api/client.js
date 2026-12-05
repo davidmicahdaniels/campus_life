@@ -7,7 +7,7 @@
  */
 import { CONFIG } from '../../constants/config';
 import { getAccessToken, refreshAccessToken } from '../supabase/auth';
-import { adaptRequest, adaptResponse } from './adapters';
+import { adaptRequest, adaptResponse, adaptQuery } from './adapters';
 
 export class ApiError extends Error {
   constructor(status, message, errors = []) {
@@ -78,7 +78,8 @@ const isTransient = (e) => e instanceof ApiError && e.status === 0;
 
 async function once(method, path, { query, body }, token) {
   try {
-    return await transport(method, path, { query, body: adaptRequest(method, path, body, { mock: CONFIG.useMockApi }), token });
+    const a = adaptQuery(path, query, { mock: CONFIG.useMockApi });
+    return await transport(method, a.path, { query: a.query, body: adaptRequest(method, path, body, { mock: CONFIG.useMockApi }), token });
   } catch (e) {
     if (e instanceof ApiError) throw e;
     throw new ApiError(0, e?.name === 'AbortError' ? 'The server is taking too long to respond. Please try again.' : 'Network error — please check your connection and try again.');
@@ -105,7 +106,7 @@ async function request(method, path, { query, body } = {}) {
     }
     // Gateway errors while the server wakes up: one retry.
     if (method === 'GET' && RETRYABLE.has(out.status)) { await sleep(2500); out = await once(method, path, { query, body }, token); }
-    const { status } = out; const json = adaptResponse(method, path, out.json);
+    const { status } = out; const json = adaptResponse(method, path, out.json, { mock: CONFIG.useMockApi });
     if (status >= 200 && status < 300 && json?.success !== false) return json ?? { success: true, data: null, meta: null };
     if (status === 401 && unauthorizedHandler) unauthorizedHandler();
     if (status === 403 && /not active/i.test(json?.message || '') && inactiveHandler) inactiveHandler(json.message);
