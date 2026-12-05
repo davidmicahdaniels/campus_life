@@ -10,11 +10,13 @@ import { getAccessToken, refreshAccessToken } from '../supabase/auth';
 import { adaptRequest, adaptResponse, adaptQuery } from './adapters';
 
 export class ApiError extends Error {
-  constructor(status, message, errors = []) {
+  constructor(status, message, errors = [], unavailable = false) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.errors = errors;
+    /** True when the server has no such route at all (a deployment gap), not a missing record. */
+    this.unavailable = unavailable;
   }
   /** Map server validation errors to { field: message } for forms. */
   get fieldErrors() {
@@ -110,8 +112,12 @@ async function request(method, path, { query, body } = {}) {
     if (status >= 200 && status < 300 && json?.success !== false) return json ?? { success: true, data: null, meta: null };
     if (status === 401 && unauthorizedHandler) unauthorizedHandler();
     if (status === 403 && /not active/i.test(json?.message || '') && inactiveHandler) inactiveHandler(json.message);
-    const message = status === 429 ? 'You are doing that too often. Please wait a moment and try again.' : (json?.message || `Request failed (${status})`);
-    throw new ApiError(status, message, json?.errors || []);
+    // The deployed server answers "Route not found: GET /api/v1/..." for an endpoint it does not have yet.
+    const missingRoute = status === 404 && /^route not found/i.test(json?.message || '');
+    const message = status === 429 ? 'You are doing that too often. Please wait a moment and try again.'
+      : missingRoute ? 'This feature is not available on the server yet.'
+      : (json?.message || `Request failed (${status})`);
+    throw new ApiError(status, message, json?.errors || [], missingRoute);
   } finally {
     pending -= 1; clearTimeout(slowTimer); if (pending === 0) setSlow(false);
   }
