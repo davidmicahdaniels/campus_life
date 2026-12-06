@@ -389,11 +389,14 @@ function Footer() {
 
 export default function Landing() {
   useDocumentTitle('Campus Life — One platform. Everything campus.');
-  const { status } = useAuth();
+  const { status, user, session } = useAuth();
   const heroRef = useRef(null);
   if (status === 'loading') return <FullScreenLoader />;
-  if (status === 'ready') return <Navigate to="/dashboard" replace />;
+  // Anyone signed in never sees the marketing page: send them to their home.
+  // `blocked` (e.g. server unreachable or suspended) goes to /dashboard, whose guard shows the explanation and a retry/sign-out.
   if (status === 'needs_profile') return <Navigate to="/onboarding" replace />;
+  if (status === 'ready') return <Navigate to={user?.roles?.includes('admin') ? '/admin' : '/dashboard'} replace />;
+  if (status === 'blocked' || session) return <Navigate to="/dashboard" replace />;
   return (
     <div className="min-h-screen bg-bg text-fg">
       <Header />
