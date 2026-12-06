@@ -25,7 +25,7 @@ export default function RoommateDetail() {
     <>
       <BackLink to="/roommates">Roommate finder</BackLink>
       <DetailGrid aside={<>
-        <Card className="space-y-4 p-5"><PersonChip person={r.student} size="lg" />{!mine && r.status === 'open' && <MessageButton userId={r.student_id} label="Say hello" full size="lg" />}{r.status !== 'open' && <p className="rounded-md bg-surface-2 p-3 text-center text-sm text-muted">This request is {r.status}.</p>}
+        <Card className="space-y-4 p-5"><PersonChip person={r.student} size="lg" />{!mine && ['open', 'active'].includes(r.status) && <MessageButton userId={r.student_id} label="Say hello" full size="lg" />}{r.status !== 'open' && <p className="rounded-md bg-surface-2 p-3 text-center text-sm text-muted">This request is {r.status}.</p>}
           <div className="flex items-center justify-between border-t border-line pt-3"><ShareButton title={r.title} />{!mine && <ReportButton contentType="roommate" contentId={r.id} />}</div></Card>
         {(mine || isAdmin) && <OwnerPanel noun="request" fields={roommateFields} initial={r} redirect="/roommates" size="md" onSave={async (v) => { const x = await roommatesApi.update(r.id, v); setData((d) => ({ ...d, ...x.data })); return x; }} onDelete={() => roommatesApi.remove(r.id)}>
           <Select label="Status" options={ROOMMATE_STATUS} value={r.status} onChange={async (e) => { try { const x = await roommatesApi.update(r.id, { status: e.target.value }); setData((d) => ({ ...d, ...x.data })); toast.success('Status updated'); } catch (er) { toast.error(er.message); } }} />

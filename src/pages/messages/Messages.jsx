@@ -4,6 +4,7 @@ import { ArrowLeft, Send, MessageCircle, Pencil, Trash2, Check, X, Flag, Loader2
 import { Avatar, VerifiedMark } from '../../components/common/Card';
 import { EmptyState, ErrorState } from '../../components/common/Feedback';
 import { ReportButton } from '../../components/common/Misc';
+import Button from '../../components/common/Button';
 import { SearchInput } from '../../components/forms/Fields';
 import { RowSkeleton } from '../../components/loaders/Skeletons';
 import { useConfirm } from '../../components/modals/Modal';
@@ -24,7 +25,7 @@ function ConversationList({ items, loading, error, reload, activeId, me }) {
     <div className="flex h-full flex-col">
       <div className="space-y-3 border-b border-line p-4"><h1 className="text-xl font-bold">Messages</h1><SearchInput value={q} onChange={setQ} placeholder="Search conversations" /></div>
       <div className="flex-1 overflow-y-auto">
-        {error ? <div className="p-4"><ErrorState error={error} onRetry={reload} /></div> : loading && !items.length ? <div className="p-4"><RowSkeleton n={5} /></div> : !filtered.length ? <EmptyState compact icon={MessageCircle} className="m-4 border-0" title="No conversations" message="Message a seller, provider or classmate to start chatting." /> : (
+        {error ? <div className="p-4"><ErrorState error={error} onRetry={reload} /></div> : loading && !items.length ? <div className="p-4"><RowSkeleton n={5} /></div> : !filtered.length ? <EmptyState compact icon={MessageCircle} className="m-4 border-0" title="No conversations" message="Open a listing, service, room or profile and press its message button to start chatting." action={<div className="flex flex-wrap justify-center gap-2"><Button to="/marketplace" size="sm" variant="secondary">Marketplace</Button><Button to="/services" size="sm" variant="secondary">Services</Button><Button to="/roommates" size="sm" variant="secondary">Roommates</Button></div>} /> : (
           <ul>{filtered.map((c) => {
             const lm = c.last_message; const unread = lm && lm.sender_id !== me && new Date(lm.created_at) > new Date(localStorage.getItem(lastSeenKey(c.id)) || 0) && c.id !== activeId;
             return (
