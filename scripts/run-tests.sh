@@ -18,5 +18,6 @@ const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(
 await p.goto('http://localhost:5199/login');await p.fill('input[type=email]','student@campus.edu');await p.fill('input[type=password]','Password123!');await p.click('button[type=submit]');await p.waitForTimeout(1500);
 for(const u of ['/dashboard','/marketplace','/events','/study-groups','/community','/messages','/admin']){await p.goto('http://localhost:5199'+u);await p.waitForTimeout(500)}
 console.log(errs.length?'FAIL '+errs[0]:'ok   no page errors in demo mode');await b.close();process.exit(errs.length?1:0)})()"
+node scripts/auth-redirect-e2e.cjs || { stop 5199; exit 1; }
 stop 5199
 echo "All checks passed."
