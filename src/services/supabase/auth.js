@@ -91,7 +91,7 @@ const real = {
     return true;
   },
   async updatePassword(password) { const sb = await getSupabase(); const { error } = await sb.auth.updateUser({ password }); if (error) throw error; return true; },
-  async resendConfirmation(email) { const sb = await getSupabase(); const { error } = await sb.auth.resend({ type: 'signup', email }); if (error) throw error; return true; },
+  async resendConfirmation(email) { const sb = await getSupabase(); const { error } = await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${window.location.origin}/login` } }); if (error) throw error; return true; },
   async confirmMockEmail() { return true; },
 };
 
