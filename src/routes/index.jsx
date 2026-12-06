@@ -6,12 +6,12 @@ import UserLayout from '../components/layout/UserLayout';
 import AdminLayout from '../components/layout/AdminLayout';
 import { PageSkeleton } from '../components/loaders/Skeletons';
 import NotFound from '../pages/NotFound';
+import Landing from '../pages/landing/Landing';
+import Login from '../pages/auth/Login';
+import Register from '../pages/auth/Register';
 
 const L = (f) => lazy(f);
-const Landing = L(() => import('../pages/landing/Landing'));
-const Login = L(() => import('../pages/auth/Login'));
 const AdminLogin = L(() => import('../pages/auth/AdminLogin'));
-const Register = L(() => import('../pages/auth/Register'));
 const ForgotPassword = L(() => import('../pages/auth/ForgotPassword'));
 const ResetPassword = L(() => import('../pages/auth/ResetPassword'));
 const VerifyEmail = L(() => import('../pages/auth/VerifyEmail'));
