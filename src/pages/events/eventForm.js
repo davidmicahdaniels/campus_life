@@ -10,5 +10,5 @@ export const eventFields = [
   { name: 'capacity', label: 'Capacity', type: 'number', min: 1, half: true, hint: 'Leave empty for unlimited spots.' },
   { name: 'status', label: 'Visibility', type: 'select', half: true, options: [{ value: 'published', label: 'Published (open for registration)' }, { value: 'draft', label: 'Draft (only you can see it)' }, { value: 'cancelled', label: 'Cancelled' }], default: 'published' },
   { name: 'description', label: 'Description', type: 'textarea', required: true, min: 10, max: 4000, rows: 5 },
-  { name: 'image_path', label: 'Cover image', type: 'image', bucket: BUCKETS.events, mockOnly: true },
+  { name: 'image_path', label: 'Cover image', type: 'image', bucket: BUCKETS.events },
 ];
