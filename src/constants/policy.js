@@ -19,6 +19,8 @@ export const policy = {
   // #10 - events: verified students, organization admins, vendors and admins may create events.
   canCreateEvent: (u) => (OPEN ? !!u : false) || isVerified(u) || has(u, ROLES.ORG_ADMIN, ROLES.VENDOR),
   // #11 - services / accommodation / roommates / marketplace: any signed-in student.
+  // Campus news: any signed-in student can post once the real server is connected.
+  canPostNews: (u) => OPEN && !!u,
   canCreateService: (u) => !!u,
   canCreateAccommodation: (u) => !!u,
   canCreateListing: (u) => !!u,

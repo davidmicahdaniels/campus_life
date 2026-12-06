@@ -17,6 +17,7 @@ export const BUCKETS = {
   community: 'post-media',
   organizations: 'organization-logos',
   vendors: 'vendor-images',
+  news: 'news-images',
   vendorDocs: 'vendor-documents', // PRIVATE; path must be vendor-documents/<profile id>/<file>
 };
 const PRIVATE = new Set([BUCKETS.verification, BUCKETS.vendorDocs]);

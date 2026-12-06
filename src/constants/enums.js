@@ -38,7 +38,7 @@ export const VERIFICATION_STATUS = opts(['pending', 'approved', 'rejected']);
 export const ORG_ROLES = opts(['member', 'admin']);
 
 export const NOTIFICATION_TYPES = [
-  { value: 'announcement', label: 'Announcements', desc: 'Official campus notices' },
+  { value: 'announcement', label: 'Campus news', desc: 'News and official notices' },
   { value: 'event', label: 'Events & reminders', desc: 'Registrations and upcoming events' },
   { value: 'message', label: 'Messages', desc: 'New in-app messages' },
   { value: 'marketplace', label: 'Marketplace & services', desc: 'Activity on your listings' },

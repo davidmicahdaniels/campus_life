@@ -24,6 +24,7 @@ export const adminApi = {
   moderation: (query) => api.get('/admin/moderation', query),
   recordAction: (body) => api.post('/admin/moderation/actions', body),
   announcements: {
+    list: (query) => api.get('/admin/announcements', query),
     create: (body) => api.post('/admin/announcements', body),
     update: (id, body) => api.patch(`/admin/announcements/${id}`, body),
     remove: (id) => api.delete(`/admin/announcements/${id}`),

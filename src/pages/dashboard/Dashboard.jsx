@@ -68,7 +68,7 @@ export default function Dashboard() {
 
       <div className="grid gap-x-10 gap-y-10 xl:grid-cols-3">
         <div className="space-y-8 xl:col-span-2">
-          <Section title="Announcements" action={<Link to="/announcements" className="flex items-center gap-1 text-sm font-semibold text-brand">All <ArrowRight size={15} /></Link>}>
+          <Section title="Campus news" action={<Link to="/announcements" className="flex items-center gap-1 text-sm font-semibold text-brand">All <ArrowRight size={15} /></Link>}>
             <div className="grid">{d.announcements.length ? d.announcements.map((a) => <AnnouncementCard key={a.id} item={a} />) : <p className="text-sm text-muted">No announcements right now.</p>}</div>
           </Section>
           <Section title="Upcoming events" action={<Link to="/events" className="flex items-center gap-1 text-sm font-semibold text-brand">Browse <ArrowRight size={15} /></Link>}>

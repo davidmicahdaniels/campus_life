@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { MapPin, CalendarDays, Check, Clock, Users, Building2, ShoppingBag, BedDouble, Store, UtensilsCrossed, Handshake, Star } from 'lucide-react';
+import { MapPin, CalendarDays, Check, Clock, Users, Building2, ShoppingBag, BedDouble, Store, UtensilsCrossed, Handshake, Star, Newspaper } from 'lucide-react';
 import { Card, Badge, StatusBadge, PersonChip } from '../components/common/Card';
 import Img from '../components/common/Img';
 import { money, fmtDate, fmtTime, daysUntil, timeAgo, truncate, fmtDistance } from '../utils/format';
@@ -104,6 +104,19 @@ export function OpportunityCard({ item: o, compact }) {
 }
 
 const PRIO = { urgent: 'bad', high: 'warn', normal: 'brand', low: 'neutral' };
+export function NewsCard({ item: a }) {
+  return (
+    <Card hover to={`/announcements/${a.id}`} className="group flex flex-col overflow-hidden">
+      <div className="relative"><Img path={a.image_path} seed={a.id} icon={Newspaper} className="aspect-[16/9]" />{a.status && a.status !== 'published' && <Badge tone={a.status === 'pending' ? 'warn' : 'bad'} className="absolute left-3 top-3">{a.status === 'pending' ? 'Waiting for approval' : 'Not published'}</Badge>}</div>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="line-clamp-2 font-semibold leading-snug group-hover:text-brand">{a.title}</h3>
+        <p className="line-clamp-3 text-sm text-muted">{truncate(a.content, 200)}</p>
+        <div className="mt-auto flex items-center justify-between gap-2 pt-1 text-xs text-subtle"><PersonChip person={a.author} link={false} size="sm" /><span className="shrink-0">{timeAgo(a.published_at)}</span></div>
+      </div>
+    </Card>
+  );
+}
+
 export function AnnouncementCard({ item: a, to = `/announcements/${a.id}`, compact }) {
   return (
     <Row to={to}>

@@ -1,20 +1,14 @@
-import { Megaphone } from 'lucide-react';
-import { PageHeader } from '../../components/common/Feedback';
-import ResourceList, { FilterBar } from '../../components/common/ResourceList';
-import { AnnouncementCard } from '../../features/cards';
+import { Newspaper } from 'lucide-react';
+import CrudPage from '../../features/CrudPage';
+import { NewsCard } from '../../features/cards';
 import { announcementsApi } from '../../services/api';
-import { useListParams } from '../../hooks/useListParams';
-import { useDocumentTitle } from '../../hooks/useApi';
-import { ANNOUNCEMENT_PRIORITY } from '../../constants/enums';
+import { newsFields } from './newsForm';
+import { policy } from '../../constants/policy';
 
 export default function Announcements() {
-  useDocumentTitle('Announcements');
-  const [params, setParams] = useListParams({});
   return (
-    <>
-      <PageHeader title="Campus announcements" subtitle="Official notices from the university." />
-      <FilterBar params={params} setParams={setParams} searchPlaceholder="Search announcements…" filters={[{ name: 'priority', label: 'Priority', options: ANNOUNCEMENT_PRIORITY }, { name: 'sort', label: 'Sort', noAll: true, default: '', options: [{ value: '', label: 'Newest first' }, { value: 'priority', label: 'Highest priority' }] }]} />
-      <ResourceList layout="list" fetcher={announcementsApi.list} params={params} setParams={setParams} limit={10} renderItem={(a) => <AnnouncementCard key={a.id} item={a} />} empty={{ icon: Megaphone, title: 'No announcements', message: 'Official notices will show up here.' }} />
-    </>
+    <CrudPage title="Campus news" subtitle="Stories and notices from students and the administration." icon={Newspaper} api={announcementsApi} card={NewsCard} fields={newsFields}
+      gridClass="grid gap-4 sm:grid-cols-2 lg:grid-cols-3" createLabel="Post news" canCreate={policy.canPostNews} createdMsg="Submitted. It goes live once an admin approves it." mineLabel="My news"
+      emptyMine={{ title: 'You have not posted any news', message: 'Share something happening on campus with a headline and a picture. An admin checks it before it goes live.' }} />
   );
 }

@@ -7,7 +7,7 @@ import {
 /** User-side navigation. `roles` (optional) restricts visibility; `section` groups the sidebar. */
 export const USER_NAV = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, section: 'Home', end: true },
-  { to: '/announcements', label: 'Announcements', icon: Megaphone, section: 'Home' },
+  { to: '/announcements', label: 'Campus news', icon: Megaphone, section: 'Home' },
   { to: '/community', label: 'Community', icon: MessagesSquare, section: 'Home' },
   { to: '/events', label: 'Events', icon: CalendarDays, section: 'Discover' },
   { to: '/directory', label: 'Directory & Map', icon: MapPin, section: 'Discover' },
@@ -45,7 +45,7 @@ export const ADMIN_NAV = [
   { to: '/admin/verifications', label: 'Verifications', icon: FileCheck2, section: 'Review' },
   { to: '/admin/reports', label: 'Reports', icon: Flag, section: 'Review' },
   { to: '/admin/moderation', label: 'Moderation log', icon: ScrollText, section: 'Review' },
-  { to: '/admin/announcements', label: 'Announcements', icon: Megaphone, section: 'Content' },
+  { to: '/admin/announcements', label: 'Campus news', icon: Megaphone, section: 'Content' },
   { to: '/admin/directory', label: 'Campus directory', icon: MapPin, section: 'Content' },
 ];
 export { ShieldCheck };
