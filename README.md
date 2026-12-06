@@ -46,3 +46,5 @@ Everything uses the documented `/api/v1` endpoints. Gaps in the spec were filled
 
 The app runs against an in-browser mock by default. To use the real API see `docs/BACKEND_INTEGRATION_PLAN.md` (checklist at the top) and `.env.example`.
 Short version: set `VITE_USE_MOCK_API=false`, the API base URL, the Supabase URL and anon key, then run `npm test` and `npm run check:live`.
+
+The deployed site reads its settings when it is built, so after changing any `VITE_` variable the site must be rebuilt and redeployed for the change to apply.
