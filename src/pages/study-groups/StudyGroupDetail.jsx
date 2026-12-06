@@ -4,6 +4,7 @@ import { GraduationCap, Clock, MapPin, Users, LogOut, UserPlus } from 'lucide-re
 import { Card, Badge, StatusBadge, PersonChip } from '../../components/common/Card';
 import { ErrorState, KV } from '../../components/common/Feedback';
 import { MessageButton, ReportButton, BackLink } from '../../components/common/Misc';
+import GroupSpace from '../../features/GroupSpace';
 import { PageSkeleton, RowSkeleton } from '../../components/loaders/Skeletons';
 import Button from '../../components/common/Button';
 import { OwnerPanel, ShareButton, DetailGrid } from '../../features/detail';
@@ -45,6 +46,7 @@ export default function StudyGroupDetail() {
           <p className="mt-4 whitespace-pre-line leading-relaxed text-muted">{g.description}</p>
           <div className="mt-5 grid gap-x-6 border-t border-line pt-3 sm:grid-cols-3"><KV icon={Clock} label="Schedule">{g.schedule}</KV><KV icon={MapPin} label="Meets at">{g.meeting_place}</KV><KV icon={Users} label="Members">{g.max_members ? `${g.members_count} / ${g.max_members}` : g.members_count}</KV></div></Card>
         <Card className="p-5 sm:p-7"><h2 className="mb-3 text-lg font-bold">Members ({members.data?.length ?? g.members_count})</h2>
+        <GroupSpace base="/study-groups" id={id} member={m?.status === 'active' || owner} manager={owner} />
           {members.loading && !members.data ? <RowSkeleton n={3} /> : <div className="grid gap-3 sm:grid-cols-2">{members.data?.map((x) => <div key={x.id} className="flex items-center justify-between rounded-md border border-line p-3"><PersonChip person={x.student} size="sm" /><div className="flex items-center gap-2">{x.role === 'creator' && <Badge tone="accent">Creator</Badge>}<MessageButton userId={x.student?.id} label="Message" variant="secondary" size="xs" /></div></div>)}</div>}</Card>
       </DetailGrid>
     </>

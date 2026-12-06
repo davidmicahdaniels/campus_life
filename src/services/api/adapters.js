@@ -269,6 +269,6 @@ export function adaptResponse(method, path, json, { mock = true } = {}) {
   }
   const out = fn ? { ...json, data: mapRows(json.data, fn) } : json;
   // The server returns a page of messages newest first; a chat reads oldest first.
-  if (!mock && method === 'GET' && m(path, /^\/conversations\/[^/]+\/messages$/) && Array.isArray(out.data)) return { ...out, data: [...out.data].reverse() };
+  if (!mock && method === 'GET' && (m(path, /^\/conversations\/[^/]+\/messages$/) || m(path, /^\/(study-groups|organizations)\/[^/]+\/messages$/)) && Array.isArray(out.data)) return { ...out, data: [...out.data].reverse() };
   return out;
 }

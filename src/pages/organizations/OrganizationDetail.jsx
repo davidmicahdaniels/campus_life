@@ -4,6 +4,7 @@ import { Handshake, LogOut, UserPlus, Users } from 'lucide-react';
 import { Card, Badge, PersonChip } from '../../components/common/Card';
 import { ErrorState } from '../../components/common/Feedback';
 import { ReportButton, BackLink, MessageButton } from '../../components/common/Misc';
+import GroupSpace from '../../features/GroupSpace';
 import { PageSkeleton, RowSkeleton } from '../../components/loaders/Skeletons';
 import Button from '../../components/common/Button';
 import Img from '../../components/common/Img';
@@ -42,6 +43,7 @@ export default function OrganizationDetail() {
         <Card className="p-5 sm:p-7"><div className="flex items-center gap-4"><Img path={o.logo_path} seed={o.id} icon={Handshake} className="h-20 w-20 shrink-0 rounded-lg" /><div className="min-w-0"><h1 className="text-2xl font-bold sm:text-3xl">{o.name}</h1><div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">{o.category && <Badge tone="brand">{o.category}</Badge>}<span className="flex items-center gap-1"><Users size={14} />{o.members_count} members</span><span>· Since {fmtDate(o.created_at, { month: 'short', year: 'numeric' })}</span></div></div></div>
           <p className="mt-5 whitespace-pre-line leading-relaxed text-muted">{o.description}</p></Card>
         <Card className="p-5 sm:p-7"><h2 className="mb-3 text-lg font-bold">Members</h2>{members.loading && !members.data ? <RowSkeleton n={3} /> : <div className="grid gap-3 sm:grid-cols-2">{members.data?.map((x) => <div key={x.id} className="flex items-center justify-between rounded-md border border-line p-3"><PersonChip person={x.student} size="sm" /><div className="flex items-center gap-2">{x.role === 'admin' && <Badge tone="accent">Admin</Badge>}<MessageButton userId={x.student?.id} label="Message" variant="secondary" size="xs" /></div></div>)}</div>}</Card>
+        <GroupSpace base="/organizations" id={id} member={m?.status === 'active' || creator} manager={manager || creator} />
       </DetailGrid>
     </>
   );

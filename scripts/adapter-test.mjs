@@ -125,4 +125,8 @@ t('response: a page of messages is shown oldest first', () => {
   assert.deepEqual(page.map((x) => x.id), ['a', 'b']);
 });
 t('response: a single message is left alone', () => assert.equal(adaptResponse('GET', '/messages/m1', env({ id: 'm1', content: 'hi' }), real).data.id, 'm1'));
+t('response: group chat messages are shown oldest first', () => {
+  const page = adaptResponse('GET', '/study-groups/g1/messages', env([{ id: 'b', created_at: '2026-01-02T10:00:00Z' }, { id: 'a', created_at: '2026-01-02T09:00:00Z' }]), real).data;
+  assert.deepEqual(page.map((x) => x.id), ['a', 'b']);
+});
 console.log(`\n${n} adapter tests passed`);

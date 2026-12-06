@@ -24,6 +24,16 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
     seen.push({ m, path, body, auth: req.headers()['authorization'] });
     const R = (x) => route.fulfill({ ...x, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     if (m === 'OPTIONS') return R({ status: 204, body: '' });
+    if (state.groupMember && /^\/study-groups\/[^/]+$/.test(path) && m === 'GET') return R(ok({ id: path.split('/')[2], creator_id: 'p2', creator: { id: 'p2', full_name: 'Tunde Bello' }, name: 'CSC 301 Crew', subject: 'Algorithms', description: 'Weekly sessions', status: 'active', member_count: 4, my_membership_status: 'active', my_role: 'member', created_at: '2026-01-01T00:00:00Z' }));
+    if (state.groupMember && /^\/study-groups\/[^/]+\/members$/.test(path)) return R(ok([], { page: 1, limit: 20, total: 0, totalPages: 1 }));
+    if (state.groupMember && /^\/study-groups\/[^/]+\/messages$/.test(path)) {
+      if (m === 'POST') return R(ok({ id: 'g3', sender_id: me.id, content: body.content, created_at: '2026-01-02T11:00:00Z', sender: { full_name: me.full_name } }, null, 201));
+      return R(ok([{ id: 'g2', sender_id: 'p2', content: 'second message', created_at: '2026-01-02T10:00:00Z', sender: { full_name: 'Tunde Bello' } }, { id: 'g1', sender_id: 'p2', content: 'first message', created_at: '2026-01-02T09:00:00Z', sender: { full_name: 'Tunde Bello' } }], { page: 1, limit: 50, total: 2, totalPages: 1 }));
+    }
+    if (state.groupMember && /^\/study-groups\/[^/]+\/resources$/.test(path)) {
+      if (m === 'POST') return R(ok({ id: 'r1', added_by: me.id, title: body.title, url: body.url, description: body.description || null, created_at: '2026-01-02T11:00:00Z', added_by_person: { full_name: me.full_name } }, null, 201));
+      return R(ok([], { page: 1, limit: 50, total: 0, totalPages: 1 }));
+    }
     if (state.missing && state.missing.has(path)) return R(err(404, 'Route not found: ' + m + ' /api/v1' + path));
     if (state.admin) { const f = fake.handle(m, path, Object.fromEntries(u.searchParams), body, { admin: true, profile: true }); seen.push({ m, path, q: Object.fromEntries(u.searchParams), body, auth: req.headers().authorization, done: true }); return R({ status: f.status, contentType: 'application/json', body: JSON.stringify(f.body) }); }
     if (path === '/students/me') return state.profile ? R(ok(me)) : R(err(403, 'Profile not found. Please complete your profile first.'));
@@ -112,6 +122,21 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
   const t9 = await p.locator('body').innerText();
   check('a route the server does not have shows a clear message', /not available on the server yet/i.test(t9), t9.replace(/\n+/g, ' | ').slice(0, 160));
   check('a route the server does not have causes no page error', errs.slice(before9).length === 0, errs.slice(before9)[0]);
+  // 10. members of a study group get a chat and a list of shared links; the chat reads oldest first
+  state.groupMember = true; seen.length = 0;
+  await p.goto(APP + '/study-groups/' + ID); await p.waitForTimeout(2500);
+  const gt = await p.locator('body').innerText();
+  check('a member sees the group space', /Group space/.test(gt) && /Chat/.test(gt) && /Resources/.test(gt), gt.replace(/\n+/g, ' | ').slice(0, 160));
+  check('group chat shows the older message above the newer one', gt.indexOf('first message') > -1 && gt.indexOf('first message') < gt.indexOf('second message'));
+  await p.getByLabel('Message the group').fill('hello group'); await p.getByRole('button', { name: 'Send message' }).click(); await p.waitForTimeout(800);
+  check('sending posts the text to the group chat', seen.some((x) => x.m === 'POST' && /\/study-groups\/[^/]+\/messages$/.test(x.path) && x.body && x.body.content === 'hello group'));
+  await p.getByRole('tab', { name: 'Resources' }).click(); await p.waitForTimeout(500);
+  await p.getByLabel('Title').fill('Past questions'); await p.getByLabel('Link').fill('not a link'); await p.getByRole('button', { name: 'Add resource' }).click(); await p.waitForTimeout(400);
+  check('a bad link is refused before anything is sent', !seen.some((x) => x.m === 'POST' && /resources$/.test(x.path)) && /full link/i.test(await p.locator('body').innerText()));
+  await p.getByLabel('Link').fill('https://example.org/notes'); await p.getByRole('button', { name: 'Add resource' }).click(); await p.waitForTimeout(800);
+  check('a good link is added to the group', seen.some((x) => x.m === 'POST' && /resources$/.test(x.path) && x.body && x.body.url === 'https://example.org/notes' && x.body.title === 'Past questions'));
+  check('the new link shows in the list', /Past questions/.test(await p.locator('body').innerText()));
+  state.groupMember = false;
   console.log(`\n${pass} passed, ${fail} failed`);
   await br.close(); process.exit(fail ? 1 : 0);
 })();
