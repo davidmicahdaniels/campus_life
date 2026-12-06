@@ -198,11 +198,14 @@ function How() {
           <p className="text-sm font-semibold text-white/80">How it works</p>
           <h2 className="mt-2 text-3xl font-bold">From sign-up to your first meet-up in three steps.</h2>
         </div>
-        <ol className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+        <ol className="mt-12 grid gap-5 md:grid-cols-3 md:gap-6">
           {STEPS.map(([t, d], i) => (
-            <li key={t} className="border-t border-white/30 pt-6">
-              <span className="text-5xl font-bold leading-none text-white/90">{i + 1}</span>
-              <h3 className="mt-4 text-xl font-semibold">{t}</h3>
+            <li key={t} className="relative flex flex-col rounded-2xl border border-white/25 bg-white/10 p-7 transition duration-200 hover:-translate-y-1 hover:border-white/60 hover:bg-white/15">
+              <div className="flex items-center gap-4">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white text-xl font-bold text-[#08679f]">{i + 1}</span>
+                {i < STEPS.length - 1 && <span aria-hidden="true" className="hidden h-px flex-1 border-t-2 border-dashed border-white/40 md:block" />}
+              </div>
+              <h3 className="mt-6 text-xl font-semibold">{t}</h3>
               <p className="mt-2 leading-relaxed text-white/85">{d}</p>
             </li>
           ))}
