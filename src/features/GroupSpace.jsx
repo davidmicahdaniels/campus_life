@@ -4,6 +4,7 @@ import { Card } from '../components/common/Card';
 import { EmptyState } from '../components/common/Feedback';
 import Button from '../components/common/Button';
 import { Input, Textarea } from '../components/forms/Fields';
+import { ReportButton } from '../components/common/Misc';
 import { useConfirm } from '../components/modals/Modal';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
@@ -16,10 +17,10 @@ const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); 
 
 function Chat({ api, id, manager }) {
   const { user } = useAuth(); const toast = useToast(); const confirm = useConfirm();
-  const [msgs, setMsgs] = useState([]); const [loading, setLoading] = useState(true); const [text, setText] = useState(''); const [sending, setSending] = useState(false);
+  const [msgs, setMsgs] = useState([]); const [loading, setLoading] = useState(true); const [text, setText] = useState(''); const [sending, setSending] = useState(false); const [down, setDown] = useState(false);
   const end = useRef(null); const box = useRef(null); const stick = useRef(true);
   const load = useCallback(async () => {
-    try { const r = await api.messages(id, { limit: 50 }); setMsgs(r.data); } catch (e) { if (loading) toast.error(e.message); } finally { setLoading(false); }
+    try { const r = await api.messages(id, { limit: 50 }); setMsgs(r.data); setDown(false); } catch (e) { if (e.status === 403) toast.error(e.message); else setDown(true); } finally { setLoading(false); }
     // eslint-disable-next-line
   }, [api, id]);
   useEffect(() => { load(); const t = setInterval(() => { if (!document.hidden) load(); }, POLL_MS); return () => clearInterval(t); }, [load]);
@@ -34,6 +35,7 @@ function Chat({ api, id, manager }) {
     try { await api.removeMessage(id, m.id); setMsgs((c) => c.filter((x) => x.id !== m.id)); } catch (err) { toast.error(err.message); }
   }
   let lastDay = '';
+  if (down) return <EmptyState compact icon={MessageCircle} title="Group chat is not ready yet" message="It is being set up. Please check back soon." />;
   return (
     <div className="flex h-[28rem] flex-col rounded-lg border border-line">
       <div ref={box} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} className="flex-1 space-y-1 overflow-y-auto bg-bg/60 px-3 py-4">
@@ -51,6 +53,7 @@ function Chat({ api, id, manager }) {
                     <p className="whitespace-pre-wrap break-words">{m.content}</p>
                     <p className={clsx('mt-0.5 text-right text-xs', mine ? 'text-brand-fg/70' : 'text-subtle')}>{fmtTime(m.created_at)}</p>
                   </div>
+                  {!mine && <ReportButton contentType="group_message" contentId={m.id} label="Report" variant="ghost" size="xs" className="opacity-100 sm:opacity-0 sm:group-hover:opacity-100" />}
                   {(mine || manager) && <button type="button" onClick={() => del(m)} aria-label="Delete message" className="rounded-md p-1.5 text-subtle opacity-100 hover:bg-surface-2 hover:text-bad sm:opacity-0 sm:group-hover:opacity-100"><Trash2 size={15} /></button>}
                 </div>
               </div>
@@ -69,7 +72,8 @@ function Chat({ api, id, manager }) {
 function Resources({ api, id, manager }) {
   const { user } = useAuth(); const toast = useToast(); const confirm = useConfirm();
   const [items, setItems] = useState([]); const [loading, setLoading] = useState(true); const [form, setForm] = useState({ title: '', url: '', description: '' }); const [errs, setErrs] = useState({}); const [saving, setSaving] = useState(false);
-  const load = useCallback(async () => { try { const r = await api.resources(id, { limit: 50 }); setItems(r.data); } catch (e) { toast.error(e.message); } finally { setLoading(false); } /* eslint-disable-next-line */ }, [api, id]);
+  const [down, setDown] = useState(false);
+  const load = useCallback(async () => { try { const r = await api.resources(id, { limit: 50 }); setItems(r.data); setDown(false); } catch (e) { if (e.status === 403) toast.error(e.message); else setDown(true); } finally { setLoading(false); } /* eslint-disable-next-line */ }, [api, id]);
   useEffect(() => { load(); }, [load]);
   async function add(e) {
     e.preventDefault(); setErrs({});
@@ -83,6 +87,7 @@ function Resources({ api, id, manager }) {
     if (!(await confirm({ title: 'Remove this resource?', message: `"${r.title}" will be removed for the whole group.`, danger: true, confirmLabel: 'Remove' }))) return;
     try { await api.removeResource(id, r.id); setItems((c) => c.filter((x) => x.id !== r.id)); } catch (err) { toast.error(err.message); }
   }
+  if (down) return <EmptyState compact icon={Link2} title="Resources are not ready yet" message="They are being set up. Please check back soon." />;
   return (
     <div className="space-y-5">
       <form onSubmit={add} className="grid gap-3 rounded-lg border border-line p-4 sm:grid-cols-2" noValidate>

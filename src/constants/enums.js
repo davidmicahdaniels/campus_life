@@ -52,7 +52,7 @@ export const NOTIFICATION_TYPES = [
 
 export const REPORT_REASONS = opts(['spam', 'scam_or_fraud', 'harassment', 'inappropriate_content', 'misinformation', 'prohibited_item', 'impersonation', 'other']);
 export const REPORT_STATUS = opts(['open', 'reviewing', 'resolved', 'dismissed']);
-export const REPORT_CONTENT_TYPES = opts(['listing', 'service', 'event', 'accommodation', 'roommate', 'study_group', 'post', 'comment', 'user', 'message', 'organization', 'opportunity', 'food_vendor']);
+export const REPORT_CONTENT_TYPES = opts(['listing', 'service', 'event', 'accommodation', 'roommate', 'study_group', 'post', 'comment', 'user', 'message', 'organization', 'opportunity', 'food_vendor', { value: 'announcement', label: 'Campus news' }, { value: 'group_message', label: 'Group message' }]);
 export const MODERATION_ACTIONS = [
   { value: 'hide_content', label: 'Hide content', desc: 'Hide it from everyone except its owner.' },
   { value: 'remove_content', label: 'Remove content', desc: 'Posts are marked removed; other content is deleted.' },

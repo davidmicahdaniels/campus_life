@@ -3,6 +3,7 @@ import { Newspaper } from 'lucide-react';
 import Img from '../../components/common/Img';
 import { useAuth } from '../../context/AuthContext';
 import { OwnerPanel } from '../../features/detail';
+import { ReportButton } from '../../components/common/Misc';
 import { newsFields } from './newsForm';
 import { Card, Badge, PersonChip } from '../../components/common/Card';
 import { ErrorState } from '../../components/common/Feedback';
@@ -28,7 +29,7 @@ export default function AnnouncementDetail() {
       <Card className="p-6 sm:p-8">{a.priority !== 'normal' && <Badge tone={tone[a.priority]}>{labelOf(ANNOUNCEMENT_PRIORITY, a.priority)} priority</Badge>}
         <h1 className="mt-3 text-2xl font-bold sm:text-3xl">{a.title}</h1>
         <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted"><PersonChip person={a.author} size="sm" link={false} sub={a.author_id === user.id ? 'You' : undefined} /><span>· {fmtDateTime(a.published_at)}</span></div>
-        <div className="mt-6 whitespace-pre-line leading-relaxed">{a.content}</div></Card>
+        <div className="mt-6 whitespace-pre-line leading-relaxed">{a.content}</div>{a.author_id !== user.id && <div className="mt-6 border-t border-line pt-3"><ReportButton contentType="announcement" contentId={a.id} /></div>}</Card>
       {a.author_id === user.id && <div className="mt-4"><OwnerPanel noun="news post" fields={newsFields} initial={a} redirect="/announcements" onSave={async (v) => { const r = await announcementsApi.update(a.id, v); setData((d) => ({ ...d, ...r.data })); return r; }} onDelete={() => announcementsApi.remove(a.id)} /></div>}
     </div>
   );
