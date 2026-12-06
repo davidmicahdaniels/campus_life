@@ -41,12 +41,12 @@ function ConversationList({ items, loading, error, reload, activeId, me }) {
   );
 }
 
-function Bubble({ m, mine, onEdit, onDelete }) {
+function Bubble({ m, mine, grouped, onEdit, onDelete }) {
   const [editing, setEditing] = useState(false); const [text, setText] = useState(m.content);
   if (m.deleted) return <div className={clsx('flex', mine ? 'justify-end' : 'justify-start')}><p className="rounded-lg border border-dashed border-line px-3.5 py-2 text-sm italic text-subtle">This message was deleted</p></div>;
   return (
     <div className={clsx('group flex items-end gap-1.5', mine ? 'flex-row-reverse' : 'flex-row')}>
-      <div className={clsx('max-w-[82%] rounded-lg px-3.5 py-2 text-[15px] sm:max-w-[70%]', mine ? 'rounded-br-md bg-brand text-brand-fg' : 'rounded-bl-md bg-surface-2', m.pending && 'opacity-60')}>
+      <div className={clsx('max-w-[82%] rounded-lg px-3.5 py-2 text-[15px] sm:max-w-[70%]', 'rounded-2xl', mine ? clsx('bg-brand text-brand-fg', !grouped && 'rounded-br-sm') : clsx('border border-line bg-surface', !grouped && 'rounded-bl-sm'), m.pending && 'opacity-60')}>
         {editing ? <div className="flex items-center gap-1.5"><input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { onEdit(m, text); setEditing(false); } if (e.key === 'Escape') setEditing(false); }} className="min-w-[10rem] rounded-lg bg-white/20 px-2 py-1 text-sm outline-none" aria-label="Edit message" /><button onClick={() => { onEdit(m, text); setEditing(false); }} aria-label="Save"><Check size={16} /></button><button onClick={() => setEditing(false)} aria-label="Cancel"><X size={16} /></button></div>
           : <p className="whitespace-pre-wrap break-words">{m.content}</p>}
         <p className={clsx('mt-0.5 text-right text-xs', mine ? 'text-brand-fg/70' : 'text-subtle')}>{fmtTime(m.created_at)}{m.edited_at ? ' · edited' : ''}{m.pending ? ' · sending' : ''}</p>
@@ -109,9 +109,10 @@ function Thread({ id, me, onActivity }) {
       </header>
       <div ref={box} onScroll={(e) => { const el = e.currentTarget; stick.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80; }} className="flex-1 space-y-2 overflow-y-auto bg-bg/60 px-3 py-4 sm:px-5">
         {meta && meta.page < meta.totalPages && <div className="text-center"><button onClick={loadEarlier} disabled={more} className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted hover:text-fg">{more ? <Loader2 size={13} className="animate-spin" /> : <ChevronUp size={13} />}Load earlier messages</button></div>}
-        {loading ? <RowSkeleton n={4} /> : !msgs.length ? <EmptyState compact icon={MessageCircle} className="mx-auto mt-10 max-w-xs border-0" title="No messages yet" message={`Say hi to ${p?.full_name?.split(' ')[0] || 'them'}!`} /> : msgs.map((m) => {
+        {loading ? <RowSkeleton n={4} /> : !msgs.length ? <EmptyState compact icon={MessageCircle} className="mx-auto mt-10 max-w-xs border-0" title="No messages yet" message={`Say hi to ${p?.full_name?.split(' ')[0] || 'them'}!`} /> : msgs.map((m, i) => {
           const day = fmtDate(m.created_at, { weekday: 'long', day: 'numeric', month: 'short' }); const showDay = day !== lastDay; lastDay = day;
-          return <div key={m.id}>{showDay && <p className="my-3 text-center text-xs font-semibold text-subtle">{day}</p>}<Bubble m={m} mine={m.sender_id === me} onEdit={edit} onDelete={del} /></div>;
+          const prev = msgs[i - 1]; const grouped = !showDay && !!prev && prev.sender_id === m.sender_id && !prev.deleted && new Date(m.created_at) - new Date(prev.created_at) < 5 * 60 * 1000;
+          return <div key={m.id} className={grouped ? '-mt-1' : undefined}>{showDay && <p className="my-3 text-center text-xs font-semibold text-subtle"><span className="rounded-full bg-surface-2 px-3 py-1">{day}</span></p>}<Bubble m={m} mine={m.sender_id === me} grouped={grouped} onEdit={edit} onDelete={del} /></div>;
         })}
         <div ref={end} />
       </div>

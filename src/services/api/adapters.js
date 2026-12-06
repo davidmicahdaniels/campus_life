@@ -267,5 +267,8 @@ export function adaptResponse(method, path, json, { mock = true } = {}) {
   else if (path === '/dashboard') {
     fn = (d) => ({ ...d, verification_status: d.verification_status === 'not_submitted' ? 'none' : d.verification_status, community_posts: mapRows(d.community_posts, normalizePost), marketplace_listings: mapRows(d.marketplace_listings, normalizeImages) });
   }
-  return fn ? { ...json, data: mapRows(json.data, fn) } : json;
+  const out = fn ? { ...json, data: mapRows(json.data, fn) } : json;
+  // The server returns a page of messages newest first; a chat reads oldest first.
+  if (!mock && method === 'GET' && m(path, /^\/conversations\/[^/]+\/messages$/) && Array.isArray(out.data)) return { ...out, data: [...out.data].reverse() };
+  return out;
 }

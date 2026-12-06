@@ -120,4 +120,9 @@ t('response: notifications + unread count tolerate field variants', () => {
   assert.equal(adaptResponse('GET', '/notifications/unread-count', env({ count: 4 }), real).data.unread_count, 4);
 });
 t('response: vendor approved -> verified', () => assert.equal(adaptResponse('GET', '/vendors/v', env({ id: 'v', verification_status: 'approved' }), real).data.verification_status, 'verified'));
+t('response: a page of messages is shown oldest first', () => {
+  const page = adaptResponse('GET', '/conversations/c1/messages', env([{ id: 'b', content: 'second', created_at: '2026-01-02T10:00:00Z' }, { id: 'a', content: 'first', created_at: '2026-01-02T09:00:00Z' }]), real).data;
+  assert.deepEqual(page.map((x) => x.id), ['a', 'b']);
+});
+t('response: a single message is left alone', () => assert.equal(adaptResponse('GET', '/messages/m1', env({ id: 'm1', content: 'hi' }), real).data.id, 'm1'));
 console.log(`\n${n} adapter tests passed`);
