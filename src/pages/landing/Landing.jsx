@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { ArrowRight, Check, Menu, X, ChevronDown, Star } from 'lucide-react';
+import { ArrowRight, Check, Menu, X, ChevronDown, Star, ShoppingBag, CalendarDays, Home, BookOpen, Briefcase, MapPin } from 'lucide-react';
 import Logo from '../../components/common/Logo';
 import Button from '../../components/common/Button';
 import { ThemeToggle } from '../../components/common/Misc';
@@ -14,12 +14,12 @@ const NAV = [['Features', '#features'], ['Preview', '#preview'], ['How it works'
 const wrap = 'mx-auto w-full max-w-6xl px-5 sm:px-8';
 
 const FEATURES = [
-  ['Marketplace', 'Buy, sell, rent or swap textbooks, electronics, furniture and more, only with other verified students.'],
-  ['Events and clubs', 'Find what is happening this week, register in a tap, and keep every ticket and reminder in one place.'],
-  ['Housing and roommates', 'Browse hostels and rooms on a map, see how far they are from campus, and find people to share with.'],
-  ['Study groups', 'Start or join a group for any course. Set the schedule, invite members and keep everyone on the same page.'],
-  ['Opportunities', 'Scholarships, internships, fellowships and campus jobs, with deadlines you can actually see coming.'],
-  ['Around campus', 'A campus map and directory, food vendors that show when they are open, and student services from people you can message.'],
+  ['Marketplace', ShoppingBag, 'Buy, sell, rent or swap textbooks, electronics, furniture and more, only with other verified students.'],
+  ['Events and clubs', CalendarDays, 'Find what is happening this week, register in a tap, and keep every ticket and reminder in one place.'],
+  ['Housing and roommates', Home, 'Browse hostels and rooms on a map, see how far they are from campus, and find people to share with.'],
+  ['Study groups', BookOpen, 'Start or join a group for any course. Set the schedule, invite members and keep everyone on the same page.'],
+  ['Opportunities', Briefcase, 'Scholarships, internships, fellowships and campus jobs, with deadlines you can actually see coming.'],
+  ['Around campus', MapPin, 'A campus map and directory, food vendors that show when they are open, and student services from people you can message.'],
 ];
 
 const STEPS = [
@@ -173,11 +173,14 @@ function Features() {
           <h2 className="mt-2 text-3xl font-bold">One account for the whole of campus.</h2>
           <p className="mt-3 text-lg text-muted">Stop hunting through group chats and noticeboards. Everything students need day to day is here, and it all works together.</p>
         </div>
-        <div className="mt-12 grid gap-x-12 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map(([t, d], i) => (
-            <div key={t} className="border-t-2 border-fg pt-5">
-              <p className="text-sm font-semibold text-subtle">{String(i + 1).padStart(2, '0')}</p>
-              <h3 className="mt-2 text-xl font-semibold">{t}</h3>
+        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map(([t, Icon, d], i) => (
+            <div key={t} className="group relative flex flex-col rounded-2xl border border-line bg-surface p-7 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-brand hover:shadow-lg">
+              <div className="flex items-start justify-between">
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-soft text-brand transition group-hover:bg-brand group-hover:text-white"><Icon size={24} aria-hidden="true" /></span>
+                <span className="text-sm font-semibold text-subtle">{String(i + 1).padStart(2, '0')}</span>
+              </div>
+              <h3 className="mt-6 text-xl font-semibold">{t}</h3>
               <p className="mt-2 leading-relaxed text-muted">{d}</p>
             </div>
           ))}
