@@ -2,7 +2,7 @@ import { FOOD_CATEGORIES } from '../../constants/enums';
 import { CONFIG } from '../../constants/config';
 import { BUCKETS } from '../../services/supabase/storage';
 export const foodFields = [
-  { name: 'image_path', label: 'Cover photo', type: 'image', bucket: BUCKETS.vendors, mockOnly: true },
+  { name: 'image_path', label: 'Cover photo', type: 'image', bucket: BUCKETS.vendors },
   { name: 'business_name', label: 'Business name', required: true, min: 2, max: 100, half: true },
   { name: 'category', label: 'Cuisine / category', type: 'select', options: FOOD_CATEGORIES, required: true, half: true, mockOnly: true },
   { name: 'phone', label: 'Phone / WhatsApp', type: 'tel', half: true, mockOnly: true },
