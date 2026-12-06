@@ -28,10 +28,11 @@ const NATIVE = 'select, input[type=date], input[type=time], input[type=datetime-
   check('the list has options', n > 1, String(n));
   await p.locator('[role=option]').nth(1).click();
   check('choosing an option closes the list', await p.locator('[role=listbox]').count() === 0);
+  await p.waitForTimeout(600); // let the page settle on the chosen value before reading it
   const after = (await box.innerText()).trim();
   await box.focus(); await p.keyboard.press('ArrowDown');
   check('ArrowDown opens the list from the keyboard', await p.locator('[role=listbox]').count() === 1);
-  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter');
+  await p.keyboard.press('ArrowDown'); await p.keyboard.press('Enter'); await p.waitForTimeout(600);
   check('arrow keys and Enter pick an option', (await box.innerText()).trim() !== after);
   await box.click(); await p.keyboard.press('Escape');
   check('Escape closes the list', await p.locator('[role=listbox]').count() === 0);
