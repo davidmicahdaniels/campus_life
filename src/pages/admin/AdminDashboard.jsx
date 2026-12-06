@@ -1,14 +1,34 @@
 import { Link } from 'react-router-dom';
-import { Users, BadgeCheck, FileCheck2, Flag, ShoppingBag, CalendarDays, MessagesSquare, Building2, ArrowRight, GraduationCap, Handshake, Store } from 'lucide-react';
+import { Users, BadgeCheck, FileCheck2, Flag, ArrowRight, Newspaper } from 'lucide-react';
 import { Card, StatusBadge, PersonChip } from '../../components/common/Card';
 import { PageHeader, Stat, StatStrip, Section, ErrorState, EmptyState } from '../../components/common/Feedback';
-import { LineChart, BarList } from '../../components/common/Charts';
 import { PageSkeleton } from '../../components/loaders/Skeletons';
 import { adminApi } from '../../services/api';
+import { CONFIG } from '../../constants/config';
+import { ADMIN_FEATURES } from './contentFeatures';
 import { useApi, useDocumentTitle } from '../../hooks/useApi';
 import { useAuth } from '../../context/AuthContext';
 import { timeAgo } from '../../utils/format';
 import { labelOf as lbl, REPORT_REASONS } from '../../constants/enums';
+
+const totalOf = (p) => p.then((r) => r.meta?.total ?? (r.data || []).length).catch(() => null);
+
+/** How much content each part of Campus Life holds, each tile opening the screen that manages it. */
+function ContentOverview() {
+  const { data } = useApi(() => Promise.all([...ADMIN_FEATURES.map((f) => totalOf(f.api.list({ limit: 1 }))), CONFIG.useMockApi ? Promise.resolve(null) : totalOf(adminApi.announcements.list({ status: 'pending', limit: 1 }))]));
+  const pendingNews = data ? data[ADMIN_FEATURES.length] : null;
+  return (
+    <section className="mt-8">
+      <div className="mb-3 flex items-baseline justify-between gap-3"><h2 className="text-lg font-bold">Content on campus</h2><p className="text-sm text-muted">Open any part to look over and remove what people posted.</p></div>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <Link to="/admin/announcements" className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 hover:border-brand"><Newspaper size={20} className="shrink-0 text-brand" aria-hidden /><div className="min-w-0"><p className="text-2xl font-bold leading-none">{pendingNews ?? '-'}</p><p className="mt-1 text-sm text-muted">News waiting for approval</p></div></Link>
+        {ADMIN_FEATURES.map((f, i) => (
+          <Link key={f.key} to={`/admin/content/${f.key}`} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 hover:border-brand"><f.icon size={20} className="shrink-0 text-brand" aria-hidden /><div className="min-w-0"><p className="text-2xl font-bold leading-none">{data ? (data[i] ?? '-') : '...'}</p><p className="mt-1 truncate text-sm text-muted">{f.label}</p></div></Link>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function AdminDashboard() {
   useDocumentTitle('Admin overview'); const { user } = useAuth();
@@ -25,15 +45,7 @@ export default function AdminDashboard() {
         <Stat label="Pending verifications" value={t.pending_verifications} icon={FileCheck2} tone="warn" to="/admin/verifications" />
         <Stat label="Open reports" value={t.open_reports} icon={Flag} tone="bad" to="/admin/reports" />
       </StatStrip>
-      {!d.limited && <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-y border-line py-3">
-        {[[ShoppingBag, t.listings, 'Listings'], [CalendarDays, t.events, 'Events'], [MessagesSquare, t.posts, 'Posts'], [Building2, t.accommodations, 'Accommodation'], [GraduationCap, t.groups, 'Study groups'], [Store, t.vendors, 'Businesses']].map(([I, n, l]) => (
-          <div key={l} className="flex items-baseline gap-2"><p className="text-lg font-bold">{n}</p><p className="text-sm text-muted">{l}</p></div>))}
-      </div>}
-      {!d.limited && <div className="mt-6 grid gap-6 xl:grid-cols-3">
-        <Card className="p-5 xl:col-span-2"><h2 className="mb-4 text-lg font-bold">Activity · last 14 days</h2>
-          <LineChart series={[{ name: 'New users', color: 'var(--brand)', data: d.activity.users }, { name: 'Posts', color: 'var(--fg)', data: d.activity.posts }, { name: 'Listings', color: '#5aa6cf', data: d.activity.listings }, { name: 'Event sign-ups', color: 'var(--fg-subtle)', data: d.activity.registrations }]} /></Card>
-        <Card className="p-5"><h2 className="mb-4 text-lg font-bold">Content by type</h2><BarList items={d.content_breakdown} /><p className="mt-5 flex items-center gap-2 text-xs text-subtle"><Handshake size={14} />{t.organizations} organizations · {t.opportunities} opportunities</p></Card>
-      </div>}
+      <ContentOverview />
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Section title="Awaiting verification" action={<Link to="/admin/verifications" className="flex items-center gap-1 text-sm font-semibold text-brand">Review all <ArrowRight size={15} /></Link>}>
           <Card className="divide-y divide-line">{d.recent_verifications.length ? d.recent_verifications.map((v) => <Link key={v.id} to="/admin/verifications" className="flex items-center justify-between gap-3 p-4 hover:bg-surface-2"><PersonChip person={v.student} link={false} sub={v.student.email} /><span className="shrink-0 text-xs text-subtle">{timeAgo(v.created_at)}</span></Link>) : <EmptyState compact title="All caught up" message="No pending verification requests." className="m-4 border-0" />}</Card>

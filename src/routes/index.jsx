@@ -55,6 +55,7 @@ const AdminReports = L(() => import('../pages/admin/AdminReports'));
 const AdminModeration = L(() => import('../pages/admin/AdminModeration'));
 const AdminAnnouncements = L(() => import('../pages/admin/AdminAnnouncements'));
 const AdminDirectory = L(() => import('../pages/admin/AdminDirectory'));
+const AdminContent = L(() => import('../pages/admin/AdminContent'));
 
 export default function AppRoutes() {
   return (
@@ -121,6 +122,7 @@ export default function AppRoutes() {
             <Route path="moderation" element={<AdminModeration />} />
             <Route path="announcements" element={<AdminAnnouncements />} />
             <Route path="directory" element={<AdminDirectory />} />
+            <Route path="content/:feature" element={<AdminContent />} />
           </Route>
         </Route>
 

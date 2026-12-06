@@ -99,7 +99,7 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
   state.admin = true; seen.length = 0;
   await p.goto(APP + '/admin/login'); await p.fill('input[type=email]', 'admin@campus.edu'); await p.fill('input[type=password]', 'Password123!'); await p.click('button[type=submit]'); await p.waitForTimeout(1800);
   check('admin sign-in lands in /admin', /\/admin/.test(p.url()), p.url());
-  await sweep('admin', ['/admin', '/admin/users', '/admin/verifications', '/admin/reports', '/admin/moderation', '/admin/announcements', '/admin/directory']);
+  await sweep('admin', ['/admin', '/admin/users', '/admin/verifications', '/admin/reports', '/admin/moderation', '/admin/announcements', '/admin/directory', '/admin/content/marketplace', '/admin/content/events', '/admin/content/community']);
   const adminReq = seen.filter((x) => x.done);
   check('admin lists use documented filters only (no q/role/verified)', !adminReq.some((x) => x.path.startsWith('/admin/') && x.q && ('q' in x.q || 'role' in x.q || 'verified' in x.q || 'reason' in x.q)), JSON.stringify(adminReq.filter((x) => x.q && ('q' in x.q)).slice(0, 2)));
   check('reports use /admin/reports?status=open', adminReq.some((x) => x.path === '/admin/reports' && x.q && x.q.status === 'open'), JSON.stringify([...new Set(seen.map((x) => x.path))]));

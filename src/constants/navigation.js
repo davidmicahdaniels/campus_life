@@ -1,3 +1,4 @@
+import { ADMIN_FEATURES } from '../pages/admin/contentFeatures';
 import {
   LayoutDashboard, ShoppingBag, CalendarDays, Wrench, Building2, Users, GraduationCap, MessagesSquare, MapPin,
   UtensilsCrossed, Megaphone, Award, MessageCircle, Bell, Flag, Store, UserCircle, BadgeCheck, ShieldCheck, ScrollText,
@@ -47,5 +48,6 @@ export const ADMIN_NAV = [
   { to: '/admin/moderation', label: 'Moderation log', icon: ScrollText, section: 'Review' },
   { to: '/admin/announcements', label: 'Campus news', icon: Megaphone, section: 'Content' },
   { to: '/admin/directory', label: 'Campus directory', icon: MapPin, section: 'Content' },
+  ...ADMIN_FEATURES.map((f) => ({ to: `/admin/content/${f.key}`, label: f.label, icon: f.icon, section: 'Content' })),
 ];
 export { ShieldCheck };
