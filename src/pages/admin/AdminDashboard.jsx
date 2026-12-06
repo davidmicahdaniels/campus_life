@@ -18,7 +18,7 @@ export default function AdminDashboard() {
   const t = d.totals;
   return (
     <>
-      <PageHeader title={`Welcome back, ${user.full_name.split(' ')[0]}`} subtitle="Here’s the state of Campus Life right now." />
+      <PageHeader title={`Welcome back, ${user.full_name.split(' ')[0]}`} subtitle="Here's the state of Campus Life right now." />
       <StatStrip>
         <Stat label="Total users" value={t.users} icon={Users} hint={`${t.suspended_users} suspended/banned`} />
         <Stat label={d.limited ? 'Active users' : 'Verified students'} value={d.limited ? t.active_users : t.verified_users} icon={BadgeCheck} tone="ok" hint={d.limited ? `${t.deleted_users} deleted` : `${Math.round((t.verified_users / Math.max(1, t.users)) * 100)}% of users`} />

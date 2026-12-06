@@ -31,7 +31,7 @@ export default function ServiceDetail() {
         </Card>
         <Card className="p-5"><p className="mb-3 text-xs font-bold text-subtle">Provider</p><PersonChip person={s.provider} size="lg" /><p className="mt-3 text-sm text-muted">{s.provider_services} active service{s.provider_services === 1 ? '' : 's'}</p></Card>
         {(mine || isAdmin) && <OwnerPanel noun="service" fields={serviceFields} initial={s} redirect="/services" onSave={async (v) => { const r = await servicesApi.update(s.id, v); setData((d) => ({ ...d, ...r.data })); return r; }} onDelete={() => servicesApi.remove(s.id)}>
-          <Select label="Availability" options={[{ value: 'active', label: 'Active — accepting requests' }, { value: 'paused', label: 'Paused' }]} value={s.status} onChange={async (e) => { try { const r = await servicesApi.update(s.id, { status: e.target.value }); setData((d) => ({ ...d, ...r.data })); toast.success('Availability updated'); } catch (er) { toast.error(er.message); } }} />
+          <Select label="Availability" options={[{ value: 'active', label: 'Active - accepting requests' }, { value: 'paused', label: 'Paused' }]} value={s.status} onChange={async (e) => { try { const r = await servicesApi.update(s.id, { status: e.target.value }); setData((d) => ({ ...d, ...r.data })); toast.success('Availability updated'); } catch (er) { toast.error(er.message); } }} />
         </OwnerPanel>}
       </>}>
         <Card className="p-5 sm:p-7"><div className="flex items-center gap-3"><Wrench size={28} className="shrink-0 text-brand" /><div><Badge>{s.category}</Badge> {s.status !== 'active' && <StatusBadge status={s.status} />}<p className="mt-1 text-xs text-subtle">Posted {timeAgo(s.created_at)}</p></div></div>

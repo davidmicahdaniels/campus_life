@@ -50,7 +50,7 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
 
   // 2. create the profile: non-UUID university id must not reach the backend
   await p.locator('[id$=-full_name] input').fill('Amara Okafor');
-  await p.locator('[id$=-level] select').selectOption({ index: 2 }).catch(() => {});
+  await p.locator('[id$=-level] button[role=combobox]').click().catch(() => {}); await p.locator('[role=option]').nth(2).click().catch(() => {});
   await p.locator('[id$=-department] input').fill('Computer Science');
   const submit = p.locator('button[type=submit]').first(); await submit.click().catch(() => {});
   await p.waitForTimeout(1500);

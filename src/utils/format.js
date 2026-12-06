@@ -1,12 +1,12 @@
 import { CURRENCY } from '../constants/config';
 
-export const money = (n) => (n === null || n === undefined || n === '' ? '—' : `${CURRENCY.symbol}${Number(n).toLocaleString(CURRENCY.locale)}`);
+export const money = (n) => (n === null || n === undefined || n === '' ? '-' : `${CURRENCY.symbol}${Number(n).toLocaleString(CURRENCY.locale)}`);
 export const number = (n) => Number(n || 0).toLocaleString();
 
 const d = (v) => (v instanceof Date ? v : new Date(v));
-export const fmtDate = (v, opts = { day: 'numeric', month: 'short', year: 'numeric' }) => (v ? d(v).toLocaleDateString(undefined, opts) : '—');
+export const fmtDate = (v, opts = { day: 'numeric', month: 'short', year: 'numeric' }) => (v ? d(v).toLocaleDateString(undefined, opts) : '-');
 export const fmtTime = (v) => (v ? d(v).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }) : '');
-export const fmtDateTime = (v) => (v ? `${fmtDate(v, { weekday: 'short', day: 'numeric', month: 'short' })} · ${fmtTime(v)}` : '—');
+export const fmtDateTime = (v) => (v ? `${fmtDate(v, { weekday: 'short', day: 'numeric', month: 'short' })} · ${fmtTime(v)}` : '-');
 
 export function timeAgo(v) {
   if (!v) return '';

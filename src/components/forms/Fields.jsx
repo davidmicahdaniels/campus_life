@@ -1,6 +1,7 @@
 import { forwardRef, useId, useState } from 'react';
 import { Eye, EyeOff, Search, X } from 'lucide-react';
 import { clsx } from '../../utils/format';
+import { DatePicker, ListboxSelect } from './Pickers';
 
 export function FieldWrap({ label, error, hint, required, children, id, className }) {
   return (
@@ -17,6 +18,13 @@ const ring = (err) => (err ? 'border-bad' : 'border-line');
 export const Input = forwardRef(function Input({ label, error, hint, required, className, icon: Icon, type = 'text', wrapClass, ...rest }, ref) {
   const id = useId(); const [show, setShow] = useState(false);
   const pw = type === 'password';
+  if (type === 'date' || type === 'datetime-local') {
+    return (
+      <FieldWrap label={label} error={error} hint={hint} required={required} id={id} className={wrapClass}>
+        <DatePicker ref={ref} id={id} error={error} withTime={type === 'datetime-local'} className={className} {...rest} />
+      </FieldWrap>
+    );
+  }
   return (
     <FieldWrap label={label} error={error} hint={hint} required={required} id={id} className={wrapClass}>
       <div className="relative">
@@ -33,20 +41,16 @@ export const Textarea = forwardRef(function Textarea({ label, error, hint, requi
   return (
     <FieldWrap label={label} error={error} hint={hint} required={required} id={id} className={wrapClass}>
       <textarea ref={ref} id={id} rows={rows} value={value} maxLength={maxLength} aria-invalid={!!error} className={clsx(base, ring(error), 'resize-y py-2.5', className)} {...rest} />
-      {maxLength && <p className="mt-1 text-right text-[11px] text-subtle">{(value || '').length}/{maxLength}</p>}
+      {maxLength && <p className="mt-1 text-right text-xs text-subtle">{(value || '').length}/{maxLength}</p>}
     </FieldWrap>
   );
 });
 
-export const Select = forwardRef(function Select({ label, error, hint, required, className, options = [], placeholder, wrapClass, ...rest }, ref) {
-  const id = useId();
+export const Select = forwardRef(function Select({ label, error, hint, required, className, options = [], placeholder, wrapClass, id: idProp, ...rest }, ref) {
+  const auto = useId(); const id = idProp || auto;
   return (
     <FieldWrap label={label} error={error} hint={hint} required={required} id={id} className={wrapClass}>
-      <select ref={ref} id={id} aria-invalid={!!error} className={clsx(base, ring(error), 'h-11 appearance-none bg-[length:16px] bg-[right_.9rem_center] bg-no-repeat pr-10', className)}
-        style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238a92ae' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }} {...rest}>
-        {placeholder !== undefined && <option value="">{placeholder}</option>}
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-      </select>
+      <ListboxSelect ref={ref} id={id} error={error} options={options} placeholder={placeholder} className={className} {...rest} />
     </FieldWrap>
   );
 });
@@ -55,8 +59,8 @@ export function Switch({ checked, onChange, label, description, disabled }) {
   return (
     <label className={clsx('flex cursor-pointer items-center justify-between gap-4', disabled && 'cursor-not-allowed opacity-60')}>
       <span className="min-w-0"><span className="block text-sm font-semibold">{label}</span>{description && <span className="block text-xs text-muted">{description}</span>}</span>
-      <button type="button" role="switch" aria-checked={checked} disabled={disabled} onClick={() => onChange(!checked)} className={clsx('relative h-6 w-11 shrink-0 rounded-full transition', checked ? 'bg-brand' : 'bg-surface-3')}>
-        <span className={clsx('absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform', checked && 'translate-x-5')} />
+      <button type="button" role="switch" aria-checked={checked} aria-label={label} disabled={disabled} onClick={() => onChange(!checked)} className={clsx('relative h-8 w-14 shrink-0 rounded-full transition', checked ? 'bg-brand' : 'bg-surface-3')}>
+        <span className={clsx('absolute left-1 top-1 h-6 w-6 rounded-full bg-white shadow transition-transform', checked && 'translate-x-6')} />
       </button>
     </label>
   );

@@ -43,7 +43,7 @@ function Review({ id, onClose, onChanged }) {
               : <a href={url} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-line bg-surface-2"><img src={url} alt="Verification document" className="max-h-96 w-full object-contain" /></a>}</div>
           {v.status === 'pending' ? (
             <div className="space-y-3 border-t border-line pt-4">
-              <Textarea label="Note to student" hint="Required when rejecting; optional when approving." rows={3} maxLength={500} value={note} onChange={(e) => { setNote(e.target.value); setErr(''); }} error={err} placeholder="e.g. The photo is blurry — please upload a clearer scan." />
+              <Textarea label="Note to student" hint="Required when rejecting; optional when approving." rows={3} maxLength={500} value={note} onChange={(e) => { setNote(e.target.value); setErr(''); }} error={err} placeholder="e.g. The photo is blurry - please upload a clearer scan." />
               <div className="flex gap-2"><Button variant="success" icon={CheckCircle2} className="flex-1" loading={busy === 'approved'} onClick={() => decide('approved')}>Approve</Button><Button variant="danger" icon={XCircle} className="flex-1" loading={busy === 'rejected'} onClick={() => decide('rejected')}>Reject</Button></div>
             </div>
           ) : <div className="rounded-lg border border-line p-4 text-sm"><p className="font-semibold">Reviewed by {v.reviewer?.full_name || 'an administrator'}</p><p className="text-muted">{fmtDateTime(v.reviewed_at)}</p>{v.review_note && <p className="mt-2 rounded-md bg-surface-2 p-3">{v.review_note}</p>}</div>}

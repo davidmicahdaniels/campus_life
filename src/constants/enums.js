@@ -57,11 +57,11 @@ export const MODERATION_ACTIONS = [
   { value: 'hide_content', label: 'Hide content', desc: 'Hide it from everyone except its owner.' },
   { value: 'remove_content', label: 'Remove content', desc: 'Posts are marked removed; other content is deleted.' },
   { value: 'warn_user', label: 'Warn user', desc: 'Send the owner an official warning.' },
-  { value: 'suspend_user', label: 'Suspend user', desc: 'Block the owner’s account.' },
+  { value: 'suspend_user', label: 'Suspend user', desc: 'Block the owner\'s account.' },
   { value: 'dismiss', label: 'Dismiss report', desc: 'No violation found.' },
 ];
 
-export const labelOf = (list, value) => list.find((o) => o.value === value)?.label ?? (value ? String(value).replace(/[_-]/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) : '—');
+export const labelOf = (list, value) => list.find((o) => o.value === value)?.label ?? (value ? String(value).replace(/[_-]/g, ' ').replace(/^\w/, (c) => c.toUpperCase()) : '-');
 
 export const WEEKDAYS = [
   { key: 'mon', label: 'Monday' }, { key: 'tue', label: 'Tuesday' }, { key: 'wed', label: 'Wednesday' },

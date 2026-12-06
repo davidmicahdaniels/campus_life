@@ -32,7 +32,7 @@ export default function OrganizationDetail() {
       <BackLink to="/organizations">Clubs & organizations</BackLink>
       <DetailGrid aside={<>
         <Card className="space-y-4 p-5">
-          {m ? <><div className="rounded-md bg-ok-soft p-3 text-center text-sm font-semibold text-ok">{m.status === 'pending' ? 'Membership pending approval' : m.role === 'admin' ? 'You manage this organization' : 'You’re a member'}</div>{!creator && <Button variant="dangerSoft" icon={LogOut} className="w-full" loading={busy} onClick={async () => { if (await confirm({ title: `Leave ${o.name}?`, message: 'You can rejoin at any time.', danger: true, confirmLabel: 'Leave' })) act(() => organizationsApi.leave(o.id)); }}>Leave organization</Button>}</>
+          {m ? <><div className="rounded-md bg-ok-soft p-3 text-center text-sm font-semibold text-ok">{m.status === 'pending' ? 'Membership pending approval' : m.role === 'admin' ? 'You manage this organization' : 'You\'re a member'}</div>{!creator && <Button variant="dangerSoft" icon={LogOut} className="w-full" loading={busy} onClick={async () => { if (await confirm({ title: `Leave ${o.name}?`, message: 'You can rejoin at any time.', danger: true, confirmLabel: 'Leave' })) act(() => organizationsApi.leave(o.id)); }}>Leave organization</Button>}</>
             : <Button size="lg" icon={UserPlus} className="w-full" loading={busy} onClick={() => act(() => organizationsApi.join(o.id))}>Join organization</Button>}
           <div className="flex items-center justify-between border-t border-line pt-3"><ShareButton title={o.name} />{!creator && <ReportButton contentType="organization" contentId={o.id} />}</div>
         </Card>

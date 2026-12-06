@@ -5,7 +5,7 @@ export default function Tabs({ tabs, value, onChange, className }) {
       {tabs.map((t) => (
         <button key={t.value} role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)}
           className={clsx('relative flex shrink-0 items-center gap-2 whitespace-nowrap px-4 py-3 text-sm font-semibold transition-colors', value === t.value ? 'text-brand' : 'text-muted hover:text-fg')}>
-          {t.icon && <t.icon size={16} />}{t.label}{t.count != null && <span className="rounded bg-surface-2 px-1.5 py-0.5 text-[11px]">{t.count}</span>}
+          {t.icon && <t.icon size={16} />}{t.label}{t.count != null && <span className="rounded bg-surface-2 px-1.5 py-0.5 text-xs">{t.count}</span>}
           {value === t.value && <span className="absolute inset-x-0 -bottom-px h-0.5 bg-brand" />}
         </button>
       ))}

@@ -84,7 +84,7 @@ async function once(method, path, { query, body }, token) {
     return await transport(method, a.path, { query: a.query, body: adaptRequest(method, path, body, { mock: CONFIG.useMockApi }), token });
   } catch (e) {
     if (e instanceof ApiError) throw e;
-    throw new ApiError(0, e?.name === 'AbortError' ? 'The server is taking too long to respond. Please try again.' : 'Network error — please check your connection and try again.');
+    throw new ApiError(0, e?.name === 'AbortError' ? 'The server is taking too long to respond. Please try again.' : 'Network error - please check your connection and try again.');
   }
 }
 

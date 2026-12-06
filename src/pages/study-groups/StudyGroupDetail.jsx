@@ -33,7 +33,7 @@ export default function StudyGroupDetail() {
       <BackLink to="/study-groups">Study groups</BackLink>
       <DetailGrid aside={<>
         <Card className="space-y-4 p-5">
-          {m ? <><div className="rounded-md bg-ok-soft p-3 text-center text-sm font-semibold text-ok">{m.status === 'pending' ? 'Request pending approval' : owner ? 'You created this group' : 'You’re a member'}</div>{!owner && <Button variant="dangerSoft" icon={LogOut} className="w-full" loading={busy} onClick={leave}>Leave group</Button>}</>
+          {m ? <><div className="rounded-md bg-ok-soft p-3 text-center text-sm font-semibold text-ok">{m.status === 'pending' ? 'Request pending approval' : owner ? 'You created this group' : 'You\'re a member'}</div>{!owner && <Button variant="dangerSoft" icon={LogOut} className="w-full" loading={busy} onClick={leave}>Leave group</Button>}</>
             : <Button size="lg" icon={UserPlus} className="w-full" loading={busy} onClick={join} disabled={g.status !== 'open' || full}>{g.status !== 'open' ? 'Group is closed' : full ? 'Group is full' : 'Join group'}</Button>}
           <div className="flex items-center justify-between border-t border-line pt-3"><ShareButton title={g.name} />{!owner && <ReportButton contentType="study_group" contentId={g.id} />}</div>
         </Card>

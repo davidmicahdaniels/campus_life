@@ -37,14 +37,14 @@ function ReportDrawer({ id, onClose, onChanged }) {
       {error ? <ErrorState error={error} onRetry={reload} /> : loading || !r ? <Skeleton className="h-96" /> : (
         <div className="space-y-6">
           <div className="flex items-center justify-between"><div className="flex flex-wrap gap-2"><Badge tone="bad">{labelOf(REPORT_REASONS, r.reason)}</Badge><Badge>{labelOf(REPORT_CONTENT_TYPES, r.content_type)}</Badge></div><StatusBadge status={r.status} /></div>
-          {r.details && <blockquote className="rounded-lg border-l-4 border-bad bg-surface-2 p-4 text-sm italic text-muted">“{r.details}”</blockquote>}
-          <div className="grid gap-4 sm:grid-cols-2"><div><p className="mb-1.5 text-xs font-bold text-subtle">Reported by</p><PersonChip person={r.reporter} link={false} size="sm" /></div><div><p className="mb-1.5 text-xs font-bold text-subtle">Reported user</p>{r.reported_user ? <PersonChip person={r.reported_user} link={false} size="sm" /> : <span className="text-sm text-muted">—</span>}</div></div>
+          {r.details && <blockquote className="rounded-lg border-l-4 border-bad bg-surface-2 p-4 text-sm italic text-muted">"{r.details}"</blockquote>}
+          <div className="grid gap-4 sm:grid-cols-2"><div><p className="mb-1.5 text-xs font-bold text-subtle">Reported by</p><PersonChip person={r.reporter} link={false} size="sm" /></div><div><p className="mb-1.5 text-xs font-bold text-subtle">Reported user</p>{r.reported_user ? <PersonChip person={r.reported_user} link={false} size="sm" /> : <span className="text-sm text-muted">-</span>}</div></div>
           <Section title="Reported content"><div className="rounded-lg border border-line p-4">{r.content.exists ? <><p className="text-sm font-medium">{truncate(r.content.title, 220)}</p><div className="mt-2 flex items-center gap-3 text-xs text-muted"><span>Status: <b className="text-fg">{r.content.status ?? 'n/a'}</b></span>{link && <Link to={link} target="_blank" className="flex items-center gap-1 font-semibold text-brand">Open <ExternalLink size={12} /></Link>}</div></> : <p className="text-sm text-muted">This content no longer exists.</p>}</div></Section>
           <KV label="Submitted">{fmtDateTime(r.created_at)}</KV>
           {r.actions?.length > 0 && <Section title="Actions taken"><ul className="space-y-2">{r.actions.map((a) => <li key={a.id} className="rounded-md border border-line p-3 text-sm"><p className="font-semibold">{labelOf(MODERATION_ACTIONS, a.action)} <span className="font-normal text-muted">by {a.admin?.full_name}</span></p><p className="text-muted">{a.reason}</p><p className="mt-1 text-xs text-subtle">{fmtDateTime(a.created_at)}</p></li>)}</ul></Section>}
           {!closed ? (
             <Section title="Take action"><div className="space-y-3 rounded-lg border border-brand/30 bg-brand-soft/30 p-4">
-              <Select label="Action" required value={action} onChange={(e) => { setAction(e.target.value); setErrs({}); }} placeholder="Choose an action" options={choices.map((a) => ({ value: a.value, label: `${a.label} — ${a.desc}` }))} error={errs.action} />
+              <Select label="Action" required value={action} onChange={(e) => { setAction(e.target.value); setErrs({}); }} placeholder="Choose an action" options={choices.map((a) => ({ value: a.value, label: `${a.label} - ${a.desc}` }))} error={errs.action} />
               <Textarea label="Reason (recorded in the moderation log)" required rows={3} maxLength={500} value={reason} onChange={(e) => { setReason(e.target.value); setErrs({}); }} error={errs.reason} />
               <div className="flex flex-wrap gap-2"><Button icon={Gavel} loading={busy} onClick={apply}>Record action</Button>{r.status === 'open' && <Button variant="secondary" onClick={() => setStatus('reviewing')}>Mark as reviewing</Button>}</div></div></Section>
           ) : <Button variant="secondary" onClick={() => setStatus('open')}>Re-open report</Button>}
@@ -59,7 +59,7 @@ export default function AdminReports() {
   const cols = [
     { key: 'r', header: 'Report', primary: true, cell: (r) => <div className="min-w-0"><p className="font-semibold">{labelOf(REPORT_REASONS, r.reason)} <span className="font-normal text-subtle">· {labelOf(REPORT_CONTENT_TYPES, r.content_type)}</span></p><p className="truncate text-xs text-muted">{r.content.exists ? truncate(r.content.title, 70) : 'Content removed'}</p></div> },
     { key: 'by', header: 'Reporter', cell: (r) => <PersonChip person={r.reporter} link={false} size="sm" /> },
-    { key: 'on', header: 'Reported user', cell: (r) => (r.reported_user ? <PersonChip person={r.reported_user} link={false} size="sm" /> : '—') },
+    { key: 'on', header: 'Reported user', cell: (r) => (r.reported_user ? <PersonChip person={r.reported_user} link={false} size="sm" /> : '-') },
     { key: 's', header: 'Status', cell: (r) => <StatusBadge status={r.status} /> },
     { key: 't', header: 'When', cell: (r) => <span className="text-muted">{timeAgo(r.created_at)}</span> },
   ];

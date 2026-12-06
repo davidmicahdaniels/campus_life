@@ -25,7 +25,7 @@ export default function VerifyEmail() {
           <Button variant="secondary" className="w-full" onClick={resend} loading={busy} disabled={cool > 0 || !email}>{cool > 0 ? `Resend in ${cool}s` : 'Resend verification email'}</Button>
           {authProvider === 'mock' && <Button className="w-full" onClick={async () => { await confirmMockEmail(email); toast.success('Email confirmed (demo). You can sign in now.'); nav('/login'); }}>Demo: simulate clicking the email link</Button>}
         </div>
-        <p className="mt-5 text-xs text-subtle">Didn’t get it? Check your spam folder.</p>
+        <p className="mt-5 text-xs text-subtle">Didn't get it? Check your spam folder.</p>
       </div>
     </AuthLayout>
   );

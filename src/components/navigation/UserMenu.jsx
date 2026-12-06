@@ -25,7 +25,7 @@ export default function UserMenu({ admin }) {
       </button>
       {open && (
         <div role="menu" className="pop-in absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-lg border border-line bg-surface shadow-pop">
-          <div className="border-b border-line px-4 py-3"><p className="truncate text-sm font-bold">{user.full_name}</p><p className="truncate text-xs text-subtle">{user.email}</p><p className="mt-1 text-[11px] font-semibold text-brand">{ROLE_LABELS[role]}</p></div>
+          <div className="border-b border-line px-4 py-3"><p className="truncate text-sm font-bold">{user.full_name}</p><p className="truncate text-xs text-subtle">{user.email}</p><p className="mt-1 text-xs font-semibold text-brand">{ROLE_LABELS[role]}</p></div>
           <div className="py-1.5">
             {!admin && USER_MENU.map((m) => <Link key={m.to} to={m.to} role="menuitem" onClick={() => setOpen(false)} className={item}><m.icon size={17} />{m.label}</Link>)}
             {isAdmin && <Link to={admin ? '/' : '/admin'} role="menuitem" onClick={() => setOpen(false)} className={item}><ShieldCheck size={17} />{admin ? 'Back to Campus Life' : 'Admin console'}</Link>}

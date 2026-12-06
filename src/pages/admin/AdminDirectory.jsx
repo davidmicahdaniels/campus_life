@@ -28,7 +28,7 @@ export default function AdminDirectory() {
   useDocumentTitle('Campus directory · Admin');
   const { user } = useAuth(); const toast = useToast(); const confirm = useConfirm();
   const [params, setParams] = useListParams({}); const [edit, setEdit] = useState(null); const [v, setV] = useState(0); const [markers, setMarkers] = useState([]);
-  async function del(l) { if (!(await confirm({ title: 'Delete location?', message: `“${l.name}” will be removed from the directory and map.`, danger: true, confirmLabel: 'Delete' }))) return; try { const r = await adminApi.directory.remove(l.id); toast.success(r.message); setV((x) => x + 1); } catch (e) { toast.error(e.message); } }
+  async function del(l) { if (!(await confirm({ title: 'Delete location?', message: `"${l.name}" will be removed from the directory and map.`, danger: true, confirmLabel: 'Delete' }))) return; try { const r = await adminApi.directory.remove(l.id); toast.success(r.message); setV((x) => x + 1); } catch (e) { toast.error(e.message); } }
   const cols = [
     { key: 'n', header: 'Location', primary: true, cell: (r) => <div className="min-w-0"><p className="font-semibold">{r.name}</p><p className="truncate text-xs text-muted">{truncate(r.description || r.address || '', 70)}</p></div> },
     { key: 'c', header: 'Category', cell: (r) => <Badge>{r.category}</Badge> },

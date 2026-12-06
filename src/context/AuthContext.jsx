@@ -7,7 +7,7 @@ const isNoProfile = (e) => e instanceof ApiError && (e.status === 404 || (e.stat
 
 /**
  * status: 'loading' | 'anon' | 'needs_profile' | 'blocked' | 'ready'
- * `user` is the application profile (+ roles, verification_status) loaded from Express — never from the browser token.
+ * `user` is the application profile (+ roles, verification_status) loaded from Express - never from the browser token.
  */
 const AuthContext = createContext(null);
 

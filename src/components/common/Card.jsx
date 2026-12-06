@@ -24,7 +24,7 @@ const STATUS_TONE = {
 };
 export const StatusBadge = ({ status, children, className }) => <Badge tone={STATUS_TONE[status] || 'neutral'} className={className}>{children || labelOf([], status)}</Badge>;
 
-const SIZES = { xs: 'h-6 w-6 text-[10px]', sm: 'h-8 w-8 text-xs', md: 'h-10 w-10 text-sm', lg: 'h-14 w-14 text-lg', xl: 'h-24 w-24 text-3xl' };
+const SIZES = { xs: 'h-6 w-6 text-xs', sm: 'h-8 w-8 text-xs', md: 'h-10 w-10 text-sm', lg: 'h-14 w-14 text-lg', xl: 'h-24 w-24 text-3xl' };
 export function Avatar({ person, name, path, size = 'md', className }) {
   const n = name || person?.full_name || '?';
   const src = fileUrl(path ?? person?.avatar_path);

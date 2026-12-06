@@ -16,7 +16,7 @@ const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good mor
 function VerificationCard({ status, note }) {
   const cfg = {
     approved: null,
-    pending: { icon: Clock, tone: 'border-warn text-warn', title: 'Verification under review', text: 'An administrator is reviewing your document. We’ll notify you as soon as there’s a decision.', cta: 'View status' },
+    pending: { icon: Clock, tone: 'border-warn text-warn', title: 'Verification under review', text: 'An administrator is reviewing your document. We\'ll notify you as soon as there\'s a decision.', cta: 'View status' },
     rejected: { icon: XCircle, tone: 'border-bad text-bad', title: 'Verification needs attention', text: note || 'Your last submission was not accepted. Please upload a clearer document.', cta: 'Resubmit' },
     none: { icon: ShieldCheck, tone: 'border-brand text-brand', title: 'Get verified', text: 'Verified students can register for events, post in the community and list items. Upload your student ID or admission letter.', cta: 'Start verification' },
   }[status];
@@ -47,7 +47,7 @@ export default function Dashboard() {
         <div>
           <p className="text-sm font-medium text-subtle">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
           <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{greet()}, {user.full_name.split(' ')[0]}</h1>
-          <p className="mt-1.5 max-w-xl text-muted">{user.department} · {user.level === 'Postgraduate' ? user.level : `${user.level} Level`}. Here’s what’s happening around campus today.</p>
+          <p className="mt-1.5 max-w-xl text-muted">{user.department} · {user.level === 'Postgraduate' ? user.level : `${user.level} Level`}. Here's what's happening around campus today.</p>
         </div>
         <div className="flex flex-wrap gap-2"><Button to="/marketplace" icon={Plus}>Sell something</Button><Button to="/community" variant="secondary" icon={MessageCircle}>Post to community</Button></div>
       </header>
@@ -55,10 +55,10 @@ export default function Dashboard() {
       <VerificationCard status={d.verification_status} note={null} />
 
       <StatStrip>
-        <Stat label="Events registered" value={d.summary.registered_events ?? '—'}  to="/events?tab=registered" />
-        <Stat label="My active listings" value={d.summary.my_listings ?? '—'} to="/marketplace?tab=mine" />
-        <Stat label="Study groups" value={d.summary.study_groups ?? '—'}  to="/study-groups?tab=mine" />
-        <Stat label="Organizations" value={d.summary.organizations ?? '—'}  to="/organizations?tab=mine" />
+        <Stat label="Events registered" value={d.summary.registered_events ?? '-'}  to="/events?tab=registered" />
+        <Stat label="My active listings" value={d.summary.my_listings ?? '-'} to="/marketplace?tab=mine" />
+        <Stat label="Study groups" value={d.summary.study_groups ?? '-'}  to="/study-groups?tab=mine" />
+        <Stat label="Organizations" value={d.summary.organizations ?? '-'}  to="/organizations?tab=mine" />
         <Stat label="Unread alerts" value={unread}  to="/notifications" />
       </StatStrip>
 

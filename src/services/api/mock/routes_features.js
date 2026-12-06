@@ -117,7 +117,7 @@ route('POST', '/events/:id/register', ({ me, params }) => {
   let reg = existing;
   if (reg) Object.assign(reg, { registration_status: 'registered', created_at: now() });
   else { reg = { id: uid(), event_id: e.id, student_id: me.id, registration_status: 'registered', created_at: now() }; db.event_registrations.push(reg); }
-  notify(me.id, 'event', 'You’re registered!', `See you at "${e.title}".`, e.id, 'event');
+  notify(me.id, 'event', 'You\'re registered!', `See you at "${e.title}".`, e.id, 'event');
   if (e.organizer_id !== me.id) notify(e.organizer_id, 'event', 'New registration', `${me.full_name} registered for "${e.title}" (${regCount(e.id)}${e.capacity ? `/${e.capacity}` : ''}).`, e.id, 'event');
   save();
   return created({ event_id: e.id, student_id: me.id, registration_status: 'registered' }, 'Registration successful');
@@ -250,7 +250,7 @@ export function isOpenNow(hours, at = new Date()) {
   const m = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
   return m(c) > m(o) ? mins >= m(o) && mins < m(c) : mins >= m(o) || mins < m(c);
 }
-const fvSchema = { business_name: { required: true, min: 2, max: 100, label: 'Business name' }, description: { required: true, min: 10, max: 1500 }, category: { required: true }, location: { required: true, max: 160 }, latitude: { type: 'number', min: -90, max: 90 }, longitude: { type: 'number', min: -180, max: 180 }, opening_hours: {}, phone: { max: 24 }, price_range: { in: ['₦', '₦–₦₦', '₦₦', '₦₦–₦₦₦', '₦₦₦'], label: 'Price range' }, image_path: {}, status: { in: ['active', 'closed'] } };
+const fvSchema = { business_name: { required: true, min: 2, max: 100, label: 'Business name' }, description: { required: true, min: 10, max: 1500 }, category: { required: true }, location: { required: true, max: 160 }, latitude: { type: 'number', min: -90, max: 90 }, longitude: { type: 'number', min: -180, max: 180 }, opening_hours: {}, phone: { max: 24 }, price_range: { in: ['₦', '₦-₦₦', '₦₦', '₦₦-₦₦₦', '₦₦₦'], label: 'Price range' }, image_path: {}, status: { in: ['active', 'closed'] } };
 const fvFilter = (v, q) => matches(`${v.business_name} ${v.description} ${v.category} ${v.location}`, q.q) && (!q.category || v.category === q.category) && (q.open_now !== 'true' || isOpenNow(v.opening_hours)) && (!q.lat || !q.radius_km || (v.latitude != null && distanceKm([+q.lat, +q.lng], [v.latitude, v.longitude]) <= +q.radius_km));
 const fvView = (v, ctx) => ({ ...v, owner: person(v.owner_id), is_open_now: isOpenNow(v.opening_hours), ...(ctx.query?.lat && v.latitude != null ? { distance_km: +distanceKm([+ctx.query.lat, +ctx.query.lng], [v.latitude, v.longitude]).toFixed(2) } : {}) });
 crud({
@@ -355,7 +355,7 @@ route('GET', '/conversations/:id/messages', ({ me, params, query }) => {
   const items = all.slice((page - 1) * limit, page * limit).reverse().map(msgView);
   return res(items, { meta: { page, limit, total: all.length, totalPages: Math.max(1, Math.ceil(all.length / limit)) } });
 });
-const CANNED = ['Sounds good!', 'Thanks for reaching out 😊', 'Let me check and get back to you shortly.', 'Sure, that works for me.', 'Can we do tomorrow afternoon?', 'Yes, still available!'];
+const CANNED = ['Sounds good!', 'Thanks for reaching out', 'Let me check and get back to you shortly.', 'Sure, that works for me.', 'Can we do tomorrow afternoon?', 'Yes, still available!'];
 route('POST', '/conversations/:id/messages', ({ me, params, body }) => {
   assertMember(params.id, me);
   const d = validateBody(body, { content: { required: true, min: 1, max: 2000, label: 'Message' } });

@@ -38,7 +38,7 @@ export default function Notifications() {
       {tab === 'prefs' ? <div className="max-w-2xl"><NotificationPrefs /></div> : (
         <>
           <div className="no-scrollbar -mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1"><Chip active={!type} onClick={() => { setType(''); setPage(1); }}>All types</Chip>{NOTIFICATION_TYPES.map((t) => <Chip key={t.value} active={type === t.value} onClick={() => { setType(t.value); setPage(1); }}>{t.label.split(' ')[0]}</Chip>)}</div>
-          {error ? <ErrorState error={error} onRetry={reload} /> : loading && !data ? <RowSkeleton /> : !data?.length ? <EmptyState icon={Bell} title={tab === 'unread' ? 'You’re all caught up' : 'No notifications yet'} message="We’ll let you know when something needs your attention." /> : (
+          {error ? <ErrorState error={error} onRetry={reload} /> : loading && !data ? <RowSkeleton /> : !data?.length ? <EmptyState icon={Bell} title={tab === 'unread' ? 'You\'re all caught up' : 'No notifications yet'} message="We'll let you know when something needs your attention." /> : (
             <>
               <Card className="divide-y divide-line overflow-hidden">
                 {data.map((n) => { const I = ICON[n.type] || Bell; return (

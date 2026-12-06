@@ -38,7 +38,7 @@ route('POST', '/students/profile', ({ authId, body }) => {
   const profile = { id: uid(), auth_user_id: authId, email: authEmail(authId) || 'unknown@campus.edu', avatar_path: null, status: 'active', is_verified: false, created_at: now(), updated_at: now(), ...d };
   db.profiles.push(profile);
   db.user_roles.push({ id: uid(), user_id: profile.id, role: 'student' });
-  notify(profile.id, 'system', 'Welcome to Campus Life 👋', 'Verify your student status to unlock posting and registration features.');
+  notify(profile.id, 'system', 'Welcome to Campus Life', 'Verify your student status to unlock posting and registration features.');
   save();
   return created(fullProfile(profile), 'Profile created successfully');
 }, { noProfile: true });
@@ -253,7 +253,7 @@ route('POST', '/admin/reports', ({ me, body }) => {
   if (db.reports.some((r) => r.reporter_id === me.id && r.content_id === d.content_id && r.status !== 'resolved' && r.status !== 'dismissed')) fail(409, 'You have already reported this content');
   const r = { id: uid(), reporter_id: me.id, reported_user_id: pv.owner_id, ...d, status: 'open', created_at: now(), updated_at: now() };
   db.reports.push(r);
-  db.user_roles.filter((x) => x.role === 'admin').forEach((x) => notify(x.user_id, 'system', 'New report submitted', `${d.reason.replace(/_/g, ' ')} — ${d.content_type}`, r.id, 'report'));
+  db.user_roles.filter((x) => x.role === 'admin').forEach((x) => notify(x.user_id, 'system', 'New report submitted', `${d.reason.replace(/_/g, ' ')} - ${d.content_type}`, r.id, 'report'));
   save();
   return created({ id: r.id, status: r.status }, 'Report submitted. Our moderators will review it.');
 });

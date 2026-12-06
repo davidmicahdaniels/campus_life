@@ -23,7 +23,7 @@ export default function Roommates() {
   return (
     <CrudPage title="Roommate finder" subtitle="Find someone compatible to share a room or flat with." icon={Users} api={roommatesApi} card={RoommateCard} fields={roommateFields} mineFetcher={mineFetcher}
       createLabel="Post a roommate request" createdMsg="Your roommate request is live!" mineLabel="My request" searchPlaceholder="Search by area or lifestyle…" toInitial={() => ({ gender_preference: 'any' })}
-      emptyMine={{ title: 'You have no active request', message: 'Tell others what you’re looking for — you can have one active request at a time.' }}
+      emptyMine={{ title: 'You have no active request', message: 'Tell others what you\'re looking for - you can have one active request at a time.' }}
       filters={[{ name: 'max_budget', label: 'Max budget', type: 'number' }, { name: 'gender_preference', label: 'Gender', options: GENDER_PREF }]} />
   );
 }

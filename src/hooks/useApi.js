@@ -51,7 +51,7 @@ export function useAction(toast) {
 }
 
 export function useDocumentTitle(title) {
-  useEffect(() => { document.title = title ? `${title} · Campus Life` : 'Campus Life — One Platform. Everything Campus.'; }, [title]);
+  useEffect(() => { document.title = title ? `${title} · Campus Life` : 'Campus Life - One Platform. Everything Campus.'; }, [title]);
 }
 
 export function useGeolocation() {

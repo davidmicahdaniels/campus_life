@@ -32,7 +32,7 @@ function Composer({ onPosted }) {
     <Card className="p-4">
       <div className="flex gap-3"><Avatar person={user} />
         <div className="min-w-0 flex-1">
-          <textarea value={text} onChange={(e) => { setText(e.target.value); setErr(''); }} rows={text ? 3 : 2} maxLength={2000} placeholder={`What’s on your mind, ${user.full_name.split(' ')[0]}?`} aria-label="Create a post" className="w-full resize-none rounded-md bg-surface-2 px-4 py-3 text-sm placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-brand/30" />
+          <textarea value={text} onChange={(e) => { setText(e.target.value); setErr(''); }} rows={text ? 3 : 2} maxLength={2000} placeholder={`What's on your mind, ${user.full_name.split(' ')[0]}?`} aria-label="Create a post" className="w-full resize-none rounded-md bg-surface-2 px-4 py-3 text-sm placeholder:text-subtle focus:outline-none focus:ring-2 focus:ring-brand/30" />
           {err && <p className="mt-1 text-xs font-medium text-bad">{err}</p>}
           {media.length > 0 && <div className="mt-3 flex flex-wrap gap-2">{media.map((p) => <div key={p} className="relative h-20 w-20 overflow-hidden rounded-md border border-line"><img src={fileUrl(p)} alt="" className="h-full w-full object-cover" /><button onClick={() => setMedia(media.filter((x) => x !== p))} aria-label="Remove image" className="absolute right-1 top-1 rounded-full bg-black/65 p-0.5 text-white"><X size={13} /></button></div>)}</div>}
           <div className="mt-3 flex items-center justify-between">
@@ -65,7 +65,7 @@ function Comments({ post, onCount }) {
           </div>
             {(c.author_id === user.id || isAdmin) && editing !== c.id && <div className="mt-1 flex gap-3 pl-2 text-xs font-semibold text-subtle">{c.author_id === user.id && <button className="hover:text-fg" onClick={() => { setEditing(c.id); setEditText(c.content); }}>Edit</button>}<button className="hover:text-bad" onClick={() => del(c)}>Delete</button></div>}
           </div></li>))}
-        {!items.length && <li className="text-center text-sm text-subtle">No comments yet — start the conversation.</li>}</ul>}
+        {!items.length && <li className="text-center text-sm text-subtle">No comments yet - start the conversation.</li>}</ul>}
       <form onSubmit={add} className="mt-3 flex gap-2"><Avatar person={user} size="sm" /><input value={text} onChange={(e) => setText(e.target.value)} maxLength={1000} placeholder="Write a comment…" aria-label="Write a comment" className="h-9 min-w-0 flex-1 rounded-md border border-line bg-surface px-4 text-sm focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/25" /><Button type="submit" size="sm" icon={Send} loading={busy} disabled={!text.trim()} aria-label="Send comment" /></form>
     </div>
   );
@@ -119,7 +119,7 @@ export default function Community() {
       <div className="space-y-4">
         <Composer onPosted={(p) => setItems((x) => [p, ...x])} />
         <Tabs value={tab} onChange={setTab} tabs={[{ value: 'all', label: 'Latest' }, { value: 'mine', label: 'My posts' }]} />
-        {error ? <ErrorState error={error} onRetry={() => load(1)} /> : loading && !items.length ? <RowSkeleton n={3} /> : !items.length ? <EmptyState icon={MessagesSquare} title={tab === 'mine' ? 'You haven’t posted yet' : 'No posts yet'} message="Be the first to start a conversation." /> : (
+        {error ? <ErrorState error={error} onRetry={() => load(1)} /> : loading && !items.length ? <RowSkeleton n={3} /> : !items.length ? <EmptyState icon={MessagesSquare} title={tab === 'mine' ? 'You haven\'t posted yet' : 'No posts yet'} message="Be the first to start a conversation." /> : (
           <>
             {items.map((p) => <PostCard key={p.id} post={p} onChange={upd} onRemove={(id) => setItems((x) => x.filter((i) => i.id !== id))} />)}
             {meta && meta.page < meta.totalPages && <div className="text-center"><Button variant="secondary" loading={loading} onClick={() => load(meta.page + 1)}>Load more</Button></div>}

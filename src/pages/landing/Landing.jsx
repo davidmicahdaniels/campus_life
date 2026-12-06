@@ -300,13 +300,13 @@ function Reviews() {
         </div>
         <div className="mt-12 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
           <figure className="border-l-4 border-brand pl-6 sm:pl-8">
-            <blockquote className="text-2xl font-semibold leading-snug sm:text-3xl">“{feat.quote}”</blockquote>
+            <blockquote className="text-2xl font-semibold leading-snug sm:text-3xl">"{feat.quote}"</blockquote>
             <Who r={feat} />
           </figure>
           <div className="divide-y divide-line border-y border-line">
             {rest.map((r) => (
               <figure key={r.quote} className="py-6 first:pt-6">
-                <blockquote className="leading-relaxed text-fg">“{r.quote}”</blockquote>
+                <blockquote className="leading-relaxed text-fg">"{r.quote}"</blockquote>
                 <Who r={r} />
               </figure>
             ))}
@@ -394,7 +394,7 @@ function Footer() {
 }
 
 export default function Landing() {
-  useDocumentTitle('Campus Life — One platform. Everything campus.');
+  useDocumentTitle('Campus Life - One platform. Everything campus.');
   const { status, user, session } = useAuth();
   const heroRef = useRef(null);
   if (status === 'loading') return <FullScreenLoader />;

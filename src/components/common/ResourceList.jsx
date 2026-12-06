@@ -22,9 +22,9 @@ export function FilterBar({ params, setParams, filters = [], searchPlaceholder, 
     : <Select key={f.name} aria-label={f.label} className="h-10" value={params[f.name] ?? f.default ?? ''} onChange={(e) => setParams({ [f.name]: e.target.value })} options={f.options} placeholder={f.noAll ? undefined : f.placeholder || `All ${f.label.toLowerCase()}`} />));
   return (
     <div className={clsx('mb-5 space-y-3', className)}>
-      <div className="flex gap-2">
-        {search && <SearchInput className="flex-1" value={text} onChange={setText} placeholder={searchPlaceholder} />}
-        {filters.length > 0 && <Button variant="secondary" className="relative sm:hidden" icon={SlidersHorizontal} onClick={() => setOpen((o) => !o)} aria-expanded={open}>Filters{active > 0 && <span className="ml-0.5 rounded bg-brand px-1.5 text-[11px] text-brand-fg">{active}</span>}</Button>}
+      <div className="flex flex-wrap gap-2">
+        {search && <SearchInput className="min-w-[12rem] flex-1" value={text} onChange={setText} placeholder={searchPlaceholder} />}
+        {filters.length > 0 && <Button variant="secondary" className="relative sm:hidden" icon={SlidersHorizontal} onClick={() => setOpen((o) => !o)} aria-expanded={open}>Filters{active > 0 && <span className="ml-0.5 rounded bg-brand px-1.5 text-xs text-brand-fg">{active}</span>}</Button>}
         {extra}
       </div>
       {filters.length > 0 && (

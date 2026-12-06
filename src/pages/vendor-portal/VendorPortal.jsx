@@ -19,8 +19,8 @@ import { ApiError } from '../../services/api';
 function Verification({ vendor, onDone }) {
   const { user } = useAuth(); const toast = useToast(); const [doc, setDoc] = useState(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   const s = vendor.verification_status;
-  if (s === 'verified') return <Card className="flex items-center gap-4 p-5"><BadgeCheck size={26} className="shrink-0 text-ok" /><div><h3 className="font-bold">Verified business</h3><p className="text-sm text-muted">Your “Verified” badge is shown on your public profile.</p></div></Card>;
-  if (s === 'pending') return <Card className="flex items-center gap-4 p-5"><Clock size={26} className="shrink-0 text-warn" /><div><h3 className="font-bold">Verification under review</h3><p className="text-sm text-muted">We’re checking your business document. You’ll be notified of the outcome.</p></div></Card>;
+  if (s === 'verified') return <Card className="flex items-center gap-4 p-5"><BadgeCheck size={26} className="shrink-0 text-ok" /><div><h3 className="font-bold">Verified business</h3><p className="text-sm text-muted">Your "Verified" badge is shown on your public profile.</p></div></Card>;
+  if (s === 'pending') return <Card className="flex items-center gap-4 p-5"><Clock size={26} className="shrink-0 text-warn" /><div><h3 className="font-bold">Verification under review</h3><p className="text-sm text-muted">We're checking your business document. You'll be notified of the outcome.</p></div></Card>;
   return (
     <Card className="space-y-4 p-5"><div className="flex items-start gap-4"><ShieldAlert size={26} className="shrink-0 text-brand" /><div><h3 className="font-bold">Get your business verified</h3><p className="text-sm text-muted">Upload a business registration, vendor permit or campus trading permit to earn the verified badge and build trust.</p></div></div>
       <DocumentUploader bucket={BUCKETS.vendorDocs} folder={user.id} value={doc} onChange={(v) => { setDoc(v); setErr(''); }} error={err} label="Business document" />
@@ -43,7 +43,7 @@ export default function VendorPortal() {
       <>
         <PageHeader title="Vendor portal" subtitle="Reach thousands of students with your campus business." />
         <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-5">
-          <Card className="h-fit space-y-4 border-0 bg-brand p-6 text-white lg:col-span-2"><h2 className="text-2xl font-bold">Put your business on campus’s radar</h2>{['A public business profile', 'Message students directly', 'Verified-vendor badge', 'List food, services and events'].map((t) => <p key={t} className="flex items-center gap-2 text-sm text-white/90"><BadgeCheck size={17} />{t}</p>)}</Card>
+          <Card className="h-fit space-y-4 border-0 bg-brand p-6 text-white lg:col-span-2"><h2 className="text-2xl font-bold">Put your business on campus's radar</h2>{['A public business profile', 'Message students directly', 'Verified-vendor badge', 'List food, services and events'].map((t) => <p key={t} className="flex items-center gap-2 text-sm text-white/90"><BadgeCheck size={17} />{t}</p>)}</Card>
           <Card className="p-5 sm:p-7 lg:col-span-3"><h2 className="mb-5 text-lg font-bold">Create your business profile</h2>
             <FormBuilder id="biz-create" fields={bizFields} submitLabel="Create business profile" onSubmit={async (b) => { const r = await vendorsApi.create(b); toast.success(r.message); await refreshProfile(); setData(r.data); reload(); }} /></Card>
         </div>

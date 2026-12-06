@@ -7,6 +7,6 @@ export const listingFields = [
   { name: 'category', label: 'Category', type: 'select', options: MARKETPLACE_CATEGORIES, required: true, half: true },
   { name: 'condition', label: 'Condition', type: 'select', options: CONDITIONS, required: true, half: true },
   { name: 'price', label: 'Price (₦)', type: 'number', min: 0, half: true, hidden: (v) => v.listing_type === 'exchange', required: (v) => v.listing_type !== 'exchange', hint: 'For rentals, enter the price per day.' },
-  { name: 'description', label: 'Description', type: 'textarea', required: true, min: 10, max: 3000, rows: 5, placeholder: 'Describe the item, its condition, what’s included…' },
+  { name: 'description', label: 'Description', type: 'textarea', required: true, min: 10, max: 3000, rows: 5, placeholder: 'Describe the item, its condition, what\'s included…' },
   { name: 'images', label: 'Photos', type: 'images', bucket: BUCKETS.marketplace, maxImages: 6, hint: 'Up to 6 photos. The first one is the cover.' },
 ];

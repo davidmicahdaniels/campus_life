@@ -30,8 +30,8 @@ function ConversationList({ items, loading, error, reload, activeId, me }) {
             return (
               <li key={c.id}><Link to={`/messages/${c.id}`} className={clsx('flex items-center gap-3 border-b border-line/60 px-4 py-3.5 transition hover:bg-surface-2', c.id === activeId && 'bg-brand-soft/60')}>
                 <Avatar person={c.participant} size="md" />
-                <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2"><p className={clsx('truncate text-sm', unread ? 'font-bold' : 'font-semibold')}>{c.participant?.full_name}</p><span className="shrink-0 text-[11px] text-subtle">{timeAgo(c.updated_at)}</span></div>
-                  <p className={clsx('truncate text-sm', unread ? 'font-semibold text-fg' : 'text-muted')}>{lm ? `${lm.sender_id === me ? 'You: ' : ''}${lm.deleted ? 'Message deleted' : lm.content}` : 'Say hello 👋'}</p></div>
+                <div className="min-w-0 flex-1"><div className="flex items-baseline justify-between gap-2"><p className={clsx('truncate text-sm', unread ? 'font-bold' : 'font-semibold')}>{c.participant?.full_name}</p><span className="shrink-0 text-xs text-subtle">{timeAgo(c.updated_at)}</span></div>
+                  <p className={clsx('truncate text-sm', unread ? 'font-semibold text-fg' : 'text-muted')}>{lm ? `${lm.sender_id === me ? 'You: ' : ''}${lm.deleted ? 'Message deleted' : lm.content}` : 'Say hello'}</p></div>
                 {unread && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-brand" aria-label="Unread" />}
               </Link></li>);
           })}</ul>)}
@@ -48,7 +48,7 @@ function Bubble({ m, mine, onEdit, onDelete }) {
       <div className={clsx('max-w-[82%] rounded-lg px-3.5 py-2 text-[15px] sm:max-w-[70%]', mine ? 'rounded-br-md bg-brand text-brand-fg' : 'rounded-bl-md bg-surface-2', m.pending && 'opacity-60')}>
         {editing ? <div className="flex items-center gap-1.5"><input autoFocus value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { onEdit(m, text); setEditing(false); } if (e.key === 'Escape') setEditing(false); }} className="min-w-[10rem] rounded-lg bg-white/20 px-2 py-1 text-sm outline-none" aria-label="Edit message" /><button onClick={() => { onEdit(m, text); setEditing(false); }} aria-label="Save"><Check size={16} /></button><button onClick={() => setEditing(false)} aria-label="Cancel"><X size={16} /></button></div>
           : <p className="whitespace-pre-wrap break-words">{m.content}</p>}
-        <p className={clsx('mt-0.5 text-right text-[10px]', mine ? 'text-brand-fg/70' : 'text-subtle')}>{fmtTime(m.created_at)}{m.edited_at ? ' · edited' : ''}{m.pending ? ' · sending' : ''}</p>
+        <p className={clsx('mt-0.5 text-right text-xs', mine ? 'text-brand-fg/70' : 'text-subtle')}>{fmtTime(m.created_at)}{m.edited_at ? ' · edited' : ''}{m.pending ? ' · sending' : ''}</p>
       </div>
       {mine && !m.pending && !editing && <div className="flex gap-0.5 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100"><button onClick={() => { setText(m.content); setEditing(true); }} aria-label="Edit message" className="rounded-md p-1.5 text-subtle hover:bg-surface-2 hover:text-fg"><Pencil size={14} /></button><button onClick={() => onDelete(m)} aria-label="Delete message" className="rounded-md p-1.5 text-subtle hover:bg-surface-2 hover:text-bad"><Trash2 size={14} /></button></div>}
     </div>
@@ -110,7 +110,7 @@ function Thread({ id, me, onActivity }) {
         {meta && meta.page < meta.totalPages && <div className="text-center"><button onClick={loadEarlier} disabled={more} className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface px-3.5 py-1.5 text-xs font-semibold text-muted hover:text-fg">{more ? <Loader2 size={13} className="animate-spin" /> : <ChevronUp size={13} />}Load earlier messages</button></div>}
         {loading ? <RowSkeleton n={4} /> : !msgs.length ? <EmptyState compact icon={MessageCircle} className="mx-auto mt-10 max-w-xs border-0" title="No messages yet" message={`Say hi to ${p?.full_name?.split(' ')[0] || 'them'}!`} /> : msgs.map((m) => {
           const day = fmtDate(m.created_at, { weekday: 'long', day: 'numeric', month: 'short' }); const showDay = day !== lastDay; lastDay = day;
-          return <div key={m.id}>{showDay && <p className="my-3 text-center text-[11px] font-semibold text-subtle">{day}</p>}<Bubble m={m} mine={m.sender_id === me} onEdit={edit} onDelete={del} /></div>;
+          return <div key={m.id}>{showDay && <p className="my-3 text-center text-xs font-semibold text-subtle">{day}</p>}<Bubble m={m} mine={m.sender_id === me} onEdit={edit} onDelete={del} /></div>;
         })}
         <div ref={end} />
       </div>

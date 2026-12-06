@@ -69,7 +69,7 @@ export default function CrudPage({
       {extraTab ? extraTab.render({ refreshKey: version, params, setParams }) : tab === 'mine' ? (
         <ResourceList key="mine" fetcher={(q) => (mineFetcher ? mineFetcher(q, user) : api.mine(q))} params={params} setParams={setParams} refreshKey={version} limit={limit} gridClass={gridClass} layout={layout}
           renderItem={(it) => <Card_ key={it.id} item={it} />} hasFilters={false}
-          empty={{ icon, title: emptyMine?.title || 'You haven’t posted anything yet', message: emptyMine?.message || 'Create your first listing and it will show up here.', action: createBtn }} />
+          empty={{ icon, title: emptyMine?.title || 'You haven\'t posted anything yet', message: emptyMine?.message || 'Create your first listing and it will show up here.', action: createBtn }} />
       ) : (
         <>
           <FilterBar params={params} setParams={setParams} searchPlaceholder={searchPlaceholder || `Search ${title.toLowerCase()}…`}

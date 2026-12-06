@@ -18,7 +18,7 @@ export default function NavList({ items, onNavigate, badges = {}, variant = 'use
                     admin ? (isActive ? 'bg-white/12 text-white' : 'text-white/65 hover:bg-white/8 hover:text-white') : (isActive ? 'bg-brand-soft text-brand' : 'text-muted hover:bg-surface-2 hover:text-fg'))}>
                   <i.icon size={19} className="shrink-0" />
                   <span className="flex-1 truncate">{i.label}</span>
-                  {badges[i.badge] > 0 && <span className="rounded bg-brand px-1.5 py-0.5 text-[11px] font-bold text-white">{badges[i.badge]}</span>}
+                  {badges[i.badge] > 0 && <span className="rounded bg-brand px-1.5 py-0.5 text-xs font-bold text-white">{badges[i.badge]}</span>}
                 </NavLink>
               </li>
             ))}

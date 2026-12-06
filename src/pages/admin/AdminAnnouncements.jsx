@@ -27,7 +27,7 @@ export default function AdminAnnouncements() {
   useDocumentTitle('Announcements · Admin');
   const toast = useToast(); const confirm = useConfirm();
   const [params, setParams] = useListParams({ status: 'all' }); const [edit, setEdit] = useState(null); const [v, setV] = useState(0);
-  async function del(a) { if (!(await confirm({ title: 'Delete announcement?', message: `“${a.title}” will be removed for everyone.`, danger: true, confirmLabel: 'Delete' }))) return; try { const r = await adminApi.announcements.remove(a.id); toast.success(r.message); setV((x) => x + 1); } catch (e) { toast.error(e.message); } }
+  async function del(a) { if (!(await confirm({ title: 'Delete announcement?', message: `"${a.title}" will be removed for everyone.`, danger: true, confirmLabel: 'Delete' }))) return; try { const r = await adminApi.announcements.remove(a.id); toast.success(r.message); setV((x) => x + 1); } catch (e) { toast.error(e.message); } }
   const cols = [
     { key: 't', header: 'Announcement', primary: true, cell: (r) => <div className="min-w-0"><p className="font-semibold">{r.title}</p><p className="line-clamp-1 text-xs text-muted">{truncate(r.content, 90)}</p></div> },
     { key: 'p', header: 'Priority', cell: (r) => <Badge tone={TONE[r.priority]}>{labelOf(ANNOUNCEMENT_PRIORITY, r.priority)}</Badge> },

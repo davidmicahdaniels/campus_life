@@ -27,7 +27,7 @@ export default function OpportunityDetail() {
       <DetailGrid aside={<>
         <Card className="space-y-4 p-5"><div className="flex items-center justify-between"><DeadlineBadge deadline={o.deadline} />{o.deadline && <span className="text-xs text-subtle">{fmtDate(o.deadline)}</span>}</div>
           <Button size="lg" className="w-full" href={o.application_url} icon={ExternalLink} disabled={closed}>{closed ? 'Applications closed' : 'Apply now'}</Button>
-          <p className="text-xs text-subtle">You’ll be taken to the organizer’s website. Campus Life does not submit applications on your behalf.</p>
+          <p className="text-xs text-subtle">You'll be taken to the organizer's website. Campus Life does not submit applications on your behalf.</p>
           <div className="flex items-center justify-between border-t border-line pt-3"><ShareButton title={o.title} />{!mine && <ReportButton contentType="opportunity" contentId={o.id} />}</div></Card>
         <Card className="p-5"><p className="mb-3 text-xs font-bold text-subtle">Shared by</p><PersonChip person={o.publisher} size="lg" /></Card>
         {(mine || isAdmin) && <OwnerPanel noun="opportunity" fields={oppFields} initial={o} redirect="/opportunities" onSave={async (v) => { const r = await opportunitiesApi.update(o.id, v); setData((d) => ({ ...d, ...r.data })); return r; }} onDelete={() => opportunitiesApi.remove(o.id)} />}

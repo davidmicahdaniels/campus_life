@@ -68,7 +68,7 @@ export function KV({ label, children, icon: Icon }) {
   return (
     <div className="flex items-start gap-3 py-2">
       {Icon && <Icon size={18} className="mt-0.5 shrink-0 text-subtle" />}
-      <div className="min-w-0"><p className="text-xs font-medium text-subtle">{label}</p><div className="text-sm font-medium">{children || '—'}</div></div>
+      <div className="min-w-0"><p className="text-xs font-medium text-subtle">{label}</p><div className="text-sm font-medium">{children || '-'}</div></div>
     </div>
   );
 }

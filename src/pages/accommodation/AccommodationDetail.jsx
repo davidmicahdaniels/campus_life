@@ -32,7 +32,7 @@ export default function AccommodationDetail() {
           {!mine && <MessageButton userId={a.owner_id} label="Contact owner" full size="lg" />}
           <div className="flex items-center justify-between border-t border-line pt-3"><ShareButton title={a.title} />{!mine && <ReportButton contentType="accommodation" contentId={a.id} />}</div>
         </Card>
-        <Card className="p-5"><p className="mb-3 text-xs font-bold text-subtle">Listed by</p><PersonChip person={a.owner} size="lg" /><p className="mt-3 text-xs text-subtle">Always view the property in person and confirm details before paying. Campus Life doesn’t collect rent.</p></Card>
+        <Card className="p-5"><p className="mb-3 text-xs font-bold text-subtle">Listed by</p><PersonChip person={a.owner} size="lg" /><p className="mt-3 text-xs text-subtle">Always view the property in person and confirm details before paying. Campus Life doesn't collect rent.</p></Card>
         {(mine || isAdmin) && <OwnerPanel noun="listing" fields={accFields} initial={a} redirect="/accommodation" onSave={async (v) => { const r = await accommodationApi.update(a.id, v); setData((d) => ({ ...d, ...r.data })); return r; }} onDelete={() => accommodationApi.remove(a.id)}>
           <Select label="Status" options={ACCOMMODATION_STATUS} value={a.status} onChange={async (e) => { try { const r = await accommodationApi.update(a.id, { status: e.target.value }); setData((d) => ({ ...d, ...r.data })); toast.success('Status updated'); } catch (er) { toast.error(er.message); } }} />
         </OwnerPanel>}

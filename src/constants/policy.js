@@ -16,13 +16,13 @@ const isVerified = (u) => u?.verification_status === 'approved' || isAdmin(u);
 export const policy = {
   isAdmin,
   isVerified,
-  // #10 — events: verified students, organization admins, vendors and admins may create events.
+  // #10 - events: verified students, organization admins, vendors and admins may create events.
   canCreateEvent: (u) => (OPEN ? !!u : false) || isVerified(u) || has(u, ROLES.ORG_ADMIN, ROLES.VENDOR),
-  // #11 — services / accommodation / roommates / marketplace: any signed-in student.
+  // #11 - services / accommodation / roommates / marketplace: any signed-in student.
   canCreateService: (u) => !!u,
   canCreateAccommodation: (u) => !!u,
   canCreateListing: (u) => !!u,
-  // #11 — food vendors need a vendor role; opportunities need an organization admin, vendor or admin.
+  // #11 - food vendors need a vendor role; opportunities need an organization admin, vendor or admin.
   canCreateFoodVendor: (u) => (OPEN && !!u) || has(u, ROLES.VENDOR, ROLES.ADMIN),
   canCreateOpportunity: (u) => (OPEN && !!u) || has(u, ROLES.ORG_ADMIN, ROLES.VENDOR, ROLES.ADMIN) || isVerified(u),
   canCreateOrganization: (u) => (OPEN && !!u) || isVerified(u),

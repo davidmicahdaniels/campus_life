@@ -36,7 +36,7 @@ export default function Settings() {
         <Section title="Account"><Card className="divide-y divide-line">
           <div className="flex items-center justify-between gap-4 p-5"><div><p className="font-semibold">Sign out</p><p className="text-sm text-muted">Sign out of this device.</p></div><Button variant="secondary" icon={LogOut} onClick={async () => { await signOut(); nav('/login'); }}>Sign out</Button></div>
           <div className="flex items-center justify-between gap-4 p-5"><div><p className="flex items-center gap-1.5 font-semibold text-bad"><UserX size={16} />Delete account</p><p className="text-sm text-muted">Request permanent deletion of your account and data.</p></div><Button variant="dangerSoft" icon={Trash2} onClick={del}>Request deletion</Button></div>
-          {CONFIG.useMockApi && <div className="flex items-center justify-between gap-4 p-5"><div><p className="font-semibold">Reset demo data</p><p className="text-sm text-muted">Mock API only — restores the seeded campus data.</p></div><Button variant="secondary" icon={RotateCcw} onClick={resetDemo}>Reset</Button></div>}
+          {CONFIG.useMockApi && <div className="flex items-center justify-between gap-4 p-5"><div><p className="font-semibold">Reset demo data</p><p className="text-sm text-muted">Mock API only - restores the seeded campus data.</p></div><Button variant="secondary" icon={RotateCcw} onClick={resetDemo}>Reset</Button></div>}
         </Card></Section>
       </div>
     </>

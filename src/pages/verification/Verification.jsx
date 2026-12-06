@@ -37,14 +37,14 @@ export default function Verification() {
     try { const r = await verificationApi.submit({ document_path: doc }); toast.success(r.message); setDoc(null); await reload(); refreshProfile(); } catch (e) { setDocErr(e.fieldErrors?.document_path || e.message); } finally { setBusy(false); }
   }
   const hero = {
-    approved: { icon: CheckCircle2, tone: 'bg-ok-soft text-ok', title: 'You’re a verified student', text: 'Thanks! You have full access to registrations, posting and listings.' },
-    pending: { icon: Clock, tone: 'bg-warn-soft text-warn', title: 'Review in progress', text: 'Submitted documents are usually reviewed within 24 hours. You’ll get a notification when a decision is made.' },
-    rejected: { icon: XCircle, tone: 'bg-bad-soft text-bad', title: 'Verification was not approved', text: 'Please read the reviewer’s note below and submit a new document.' },
+    approved: { icon: CheckCircle2, tone: 'bg-ok-soft text-ok', title: 'You\'re a verified student', text: 'Thanks! You have full access to registrations, posting and listings.' },
+    pending: { icon: Clock, tone: 'bg-warn-soft text-warn', title: 'Review in progress', text: 'Submitted documents are usually reviewed within 24 hours. You\'ll get a notification when a decision is made.' },
+    rejected: { icon: XCircle, tone: 'bg-bad-soft text-bad', title: 'Verification was not approved', text: 'Please read the reviewer\'s note below and submit a new document.' },
     none: { icon: ShieldCheck, tone: 'bg-brand-soft text-brand', title: 'Verify your student status', text: 'A quick one-time check keeps Campus Life safe and trusted for everyone.' },
   }[status];
   return (
     <>
-      <PageHeader title="Student verification" subtitle="Prove you’re a student to unlock the full platform." />
+      <PageHeader title="Student verification" subtitle="Prove you're a student to get full access to the platform." />
       <div className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
           <Card className="p-6">

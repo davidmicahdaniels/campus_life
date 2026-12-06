@@ -25,7 +25,7 @@ export function IconButton({ icon: Icon, label, className, size = 18, badge, ...
   return (
     <button type="button" aria-label={label} title={label} className={clsx('relative inline-flex h-10 w-10 items-center justify-center rounded-md text-muted transition hover:bg-surface-2 hover:text-fg', className)} {...rest}>
       <Icon size={size} />
-      {badge > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold text-white ring-2 ring-surface">{badge > 99 ? '99+' : badge}</span>}
+      {badge > 0 && <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-brand px-1 text-xs font-bold text-white ring-2 ring-surface">{badge > 99 ? '99+' : badge}</span>}
     </button>
   );
 }

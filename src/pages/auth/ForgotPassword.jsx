@@ -18,7 +18,7 @@ export default function ForgotPassword() {
     try { await resetPassword(email.trim()); setSent(true); } catch (ex) { setErr(ex.message); } finally { setBusy(false); }
   }
   return (
-    <AuthLayout title={sent ? 'Check your email' : 'Forgot password?'} subtitle={sent ? undefined : 'Enter your email and we’ll send a reset link.'} footer={<Link to="/login" className="font-semibold text-brand hover:underline">← Back to sign in</Link>}>
+    <AuthLayout title={sent ? 'Check your email' : 'Forgot password?'} subtitle={sent ? undefined : 'Enter your email and we\'ll send a reset link.'} footer={<Link to="/login" className="font-semibold text-brand hover:underline">← Back to sign in</Link>}>
       {sent ? (
         <div className="text-center"><MailCheck size={32} className="shrink-0 text-ok mx-auto mb-4" />
           <p className="text-muted">If an account exists for <b className="text-fg">{email}</b>, a password reset link is on its way.</p>

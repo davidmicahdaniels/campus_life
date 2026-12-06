@@ -23,7 +23,7 @@ export default function ResetPassword() {
     try { await updatePassword(f.password); toast.success('Password updated. Sign in with your new password.'); nav('/login'); } catch (ex) { setErr(ex.message); } finally { setBusy(false); }
   }
   return (
-    <AuthLayout title="Choose a new password" subtitle="Pick something strong you haven’t used before." footer={<Link to="/login" className="font-semibold text-brand hover:underline">← Back to sign in</Link>}>
+    <AuthLayout title="Choose a new password" subtitle="Pick something strong you haven't used before." footer={<Link to="/login" className="font-semibold text-brand hover:underline">← Back to sign in</Link>}>
       <form onSubmit={submit} className="space-y-4" noValidate>
         {err && <p className="rounded-md bg-bad-soft px-3.5 py-3 text-sm text-bad" role="alert">{err}</p>}
         <Input label="New password" type="password" icon={Lock} autoComplete="new-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} error={fe.password} />

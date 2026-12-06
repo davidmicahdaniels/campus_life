@@ -5,5 +5,5 @@ export const roommateFields = [
   { name: 'budget', label: 'Budget per year (₦)', type: 'number', min: 0, required: true, half: true },
   { name: 'move_in_date', label: 'Move-in date', type: 'date', required: true, half: true },
   { name: 'gender_preference', label: 'Roommate gender', type: 'select', options: GENDER_PREF, half: true, default: 'any', placeholder: undefined, mockOnly: true },
-  { name: 'preferences', label: 'About you & what you’re looking for', type: 'textarea', required: true, min: 10, max: 1500, rows: 5, placeholder: 'Habits, schedule, cleanliness, hobbies…' },
+  { name: 'preferences', label: 'About you & what you\'re looking for', type: 'textarea', required: true, min: 10, max: 1500, rows: 5, placeholder: 'Habits, schedule, cleanliness, hobbies…' },
 ];
