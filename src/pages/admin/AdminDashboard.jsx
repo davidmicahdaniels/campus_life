@@ -15,15 +15,21 @@ const totalOf = (p) => Promise.resolve(p).then((r) => r.meta?.total ?? (r.data |
 
 /** How much content each part of Campus Life holds, each tile opening the screen that manages it. */
 function ContentOverview() {
-  const { data } = useApi(async () => ({ data: await Promise.all([...ADMIN_FEATURES.map((f) => totalOf(f.api.list({ limit: 1 }))), CONFIG.useMockApi ? null : totalOf(adminApi.announcements.list({ status: 'pending', limit: 1 }))]) }));
+  const { data } = useApi(async () => {
+    // One request on the real server; if it is not there yet, count each list instead.
+    if (!CONFIG.useMockApi) {
+      try { const r = await adminApi.contentCounts(); return { data: [...ADMIN_FEATURES.map((f) => r.data[f.key] ?? null), r.data.news_pending ?? null] }; } catch { /* fall back below */ }
+    }
+    return { data: await Promise.all([...ADMIN_FEATURES.map((f) => totalOf(f.api.list({ limit: 1 }))), CONFIG.useMockApi ? null : totalOf(adminApi.announcements.list({ status: 'pending', limit: 1 }))]) };
+  });
   const pendingNews = data ? data[ADMIN_FEATURES.length] : null;
   return (
     <section className="mt-8">
       <div className="mb-3 flex items-baseline justify-between gap-3"><h2 className="text-lg font-bold">Content on campus</h2><p className="text-sm text-muted">Open any part to look over and remove what people posted.</p></div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        <Link to="/admin/announcements" className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 hover:border-brand"><Newspaper size={20} className="shrink-0 text-brand" aria-hidden /><div className="min-w-0"><p className="text-2xl font-bold leading-none">{pendingNews ?? '-'}</p><p className="mt-1 text-sm text-muted">News waiting for approval</p></div></Link>
+        <Link to="/admin/announcements" className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 hover:border-brand"><Newspaper size={20} className="shrink-0 text-brand" aria-hidden /><div className="min-w-0"><p className="text-2xl font-bold leading-none">{data ? (pendingNews ?? '-') : <span className="inline-block h-6 w-10 animate-pulse rounded bg-surface-2 align-middle" aria-label="Loading" />}</p><p className="mt-1 text-sm text-muted">News waiting for approval</p></div></Link>
         {ADMIN_FEATURES.map((f, i) => (
-          <Link key={f.key} to={`/admin/content/${f.key}`} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 hover:border-brand"><f.icon size={20} className="shrink-0 text-brand" aria-hidden /><div className="min-w-0"><p className="text-2xl font-bold leading-none">{data ? (data[i] ?? '-') : '...'}</p><p className="mt-1 truncate text-sm text-muted">{f.label}</p></div></Link>
+          <Link key={f.key} to={`/admin/content/${f.key}`} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 hover:border-brand"><f.icon size={20} className="shrink-0 text-brand" aria-hidden /><div className="min-w-0"><p className="text-2xl font-bold leading-none">{data ? (data[i] ?? '-') : <span className="inline-block h-6 w-10 animate-pulse rounded bg-surface-2 align-middle" aria-label="Loading" />}</p><p className="mt-1 truncate text-sm text-muted">{f.label}</p></div></Link>
         ))}
       </div>
     </section>

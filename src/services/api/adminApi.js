@@ -11,6 +11,8 @@ export const adminApi = {
     ]);
     return { ...r, data: normalizeAdminDashboard(r.data, { pending: v.data, reports: rep.data }) };
   },
+  /** One call for how much content each feature holds. */
+  contentCounts: () => api.get('/admin/content-counts'),
   users: (query) => api.get('/admin/users', query),
   user: (id) => api.get(`/admin/users/${id}`),
   setUserStatus: (id, body) => api.patch(`/admin/users/${id}/status`, body), // { status, reason }
