@@ -4,7 +4,8 @@ import { Card, PersonChip } from '../../components/common/Card';
 import { Section, Stat, StatStrip, ErrorState } from '../../components/common/Feedback';
 import Button from '../../components/common/Button';
 import { PageSkeleton } from '../../components/loaders/Skeletons';
-import { ListingCard, EventCard, AnnouncementCard, OpportunityCard } from '../../features/cards';
+import { ListingCard, EventCard, NewsCard, OpportunityCard } from '../../features/cards';
+import Img from '../../components/common/Img';
 import { useApi, useDocumentTitle } from '../../hooks/useApi';
 import { dashboardApi } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
@@ -69,7 +70,7 @@ export default function Dashboard() {
       <div className="grid gap-x-10 gap-y-10 xl:grid-cols-3">
         <div className="space-y-8 xl:col-span-2">
           <Section title="Campus news" action={<Link to="/announcements" className="flex items-center gap-1 text-sm font-semibold text-brand">All <ArrowRight size={15} /></Link>}>
-            <div className="grid">{d.announcements.length ? d.announcements.map((a) => <AnnouncementCard key={a.id} item={a} />) : <p className="text-sm text-muted">No announcements right now.</p>}</div>
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-1">{d.announcements.length ? d.announcements.slice(0, 3).map((a) => <NewsCard key={a.id} item={a} />) : <p className="text-sm text-muted">No news right now.</p>}</div>
           </Section>
           <Section title="Upcoming events" action={<Link to="/events" className="flex items-center gap-1 text-sm font-semibold text-brand">Browse <ArrowRight size={15} /></Link>}>
             {d.upcoming_events.length ? <div className="grid gap-4 sm:grid-cols-2">{d.upcoming_events.slice(0, 4).map((e) => <EventCard key={e.id} item={e} />)}</div> : <p className="text-sm text-muted">No upcoming events.</p>}
@@ -88,6 +89,7 @@ export default function Dashboard() {
                 <Card key={p.id} className="p-4">
                   <div className="flex items-center justify-between"><PersonChip person={p.author} size="sm" sub={timeAgo(p.created_at)} /></div>
                   <Link to="/community" className="mt-2 block text-sm text-muted hover:text-fg">{truncate(p.content, 140)}</Link>
+                  {p.media?.length > 0 && <Link to="/community" className="mt-3 block"><Img path={p.media[0]} alt="" seed={p.id} className="aspect-[16/9] rounded-md" /></Link>}
                   <div className="mt-2 flex gap-4 text-xs text-subtle"><span className="flex items-center gap-1"><Heart size={13} />{p.likes_count}</span><span className="flex items-center gap-1"><MessageCircle size={13} />{p.comments_count}</span></div>
                 </Card>
               ))}

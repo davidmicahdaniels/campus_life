@@ -11,11 +11,11 @@ import { useAuth } from '../../context/AuthContext';
 import { timeAgo } from '../../utils/format';
 import { labelOf as lbl, REPORT_REASONS } from '../../constants/enums';
 
-const totalOf = (p) => p.then((r) => r.meta?.total ?? (r.data || []).length).catch(() => null);
+const totalOf = (p) => Promise.resolve(p).then((r) => r.meta?.total ?? (r.data || []).length).catch(() => null);
 
 /** How much content each part of Campus Life holds, each tile opening the screen that manages it. */
 function ContentOverview() {
-  const { data } = useApi(() => Promise.all([...ADMIN_FEATURES.map((f) => totalOf(f.api.list({ limit: 1 }))), CONFIG.useMockApi ? Promise.resolve(null) : totalOf(adminApi.announcements.list({ status: 'pending', limit: 1 }))]));
+  const { data } = useApi(async () => ({ data: await Promise.all([...ADMIN_FEATURES.map((f) => totalOf(f.api.list({ limit: 1 }))), CONFIG.useMockApi ? null : totalOf(adminApi.announcements.list({ status: 'pending', limit: 1 }))]) }));
   const pendingNews = data ? data[ADMIN_FEATURES.length] : null;
   return (
     <section className="mt-8">

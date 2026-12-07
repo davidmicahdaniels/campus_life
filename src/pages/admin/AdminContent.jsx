@@ -17,7 +17,13 @@ const byOf = (i) => (i.seller || i.provider || i.owner || i.organizer || i.stude
 
 /** One screen for looking over and removing any kind of content, so the administrator side needs no copy of each user page. */
 export default function AdminContent() {
-  const { feature: key } = useParams(); const f = featureByKey(key);
+  const { feature } = useParams();
+  // A new key per feature resets the list, the search and the page, so the sidebar always shows the right content at once.
+  return <AdminContentScreen key={feature} feature={feature} />;
+}
+
+function AdminContentScreen({ feature: key }) {
+  const f = featureByKey(key);
   useDocumentTitle(f ? `${f.label} - Admin` : 'Admin');
   const toast = useToast(); const confirm = useConfirm();
   const [params, setParams] = useListParams({}); const [v, setV] = useState(0);

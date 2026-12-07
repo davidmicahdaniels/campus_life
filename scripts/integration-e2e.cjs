@@ -113,6 +113,15 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
   const adminReq = seen.filter((x) => x.done);
   check('admin lists use documented filters only (no q/role/verified)', !adminReq.some((x) => x.path.startsWith('/admin/') && x.q && ('q' in x.q || 'role' in x.q || 'verified' in x.q || 'reason' in x.q)), JSON.stringify(adminReq.filter((x) => x.q && ('q' in x.q)).slice(0, 2)));
   check('reports use /admin/reports?status=open', adminReq.some((x) => x.path === '/admin/reports' && x.q && x.q.status === 'open'), JSON.stringify([...new Set(seen.map((x) => x.path))]));
+  // 8b. switching admin sidebar items shows the new screen at once, with real numbers on the overview
+  await p.goto(APP + '/admin'); await p.waitForTimeout(2500);
+  const ovr = await p.locator('main').innerText();
+  check('the admin overview shows real content numbers, not placeholders', /Content on campus/.test(ovr) && !/\.\.\./.test(ovr.slice(ovr.indexOf('Content on campus'))), ovr.replace(/\n+/g, ' | ').slice(0, 260));
+  for (const [label, heading] of [['Marketplace', 'Marketplace'], ['Events', 'Events'], ['Community posts', 'Community posts'], ['Clubs', 'Clubs']]) {
+    await p.locator('aside').getByRole('link', { name: label, exact: true }).first().click(); await p.waitForTimeout(900);
+    const h = await p.locator('main h1').first().innerText();
+    check('sidebar "' + label + '" opens its own screen without a reload', h.trim() === heading, h);
+  }
   // 9. an endpoint the deployed server does not have yet must show a clear message, not a broken screen
   await p.evaluate(async () => { const a = await import('/src/services/supabase/auth.js'); await a.signOut(); });
   state.admin = false; state.profile = true; state.missing = new Set(['/study-groups']); seen.length = 0;
