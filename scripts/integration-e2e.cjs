@@ -122,6 +122,14 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
     const h = await p.locator('main h1').first().innerText();
     check('sidebar "' + label + '" opens its own screen without a reload', h.trim() === heading, h);
   }
+  // 8c. a page open across a deploy asks for a file that is gone: the app reloads itself once instead of going blank
+  let failedOnce = false;
+  await p.route(/AdminUsers\.jsx/, (route) => { if (!failedOnce) { failedOnce = true; return route.abort(); } return route.continue(); });
+  await p.goto(APP + '/admin'); await p.waitForTimeout(1500);
+  await p.locator('aside').getByRole('link', { name: 'Users', exact: true }).first().click(); await p.waitForTimeout(4000);
+  const uh = (await p.locator('h1').first().innerText().catch(() => '')).trim();
+  check('a missing page file after a deploy recovers by itself instead of a blank screen', failedOnce && uh === 'Users', 'failedOnce=' + failedOnce + ' heading=' + uh);
+  await p.unroute(/AdminUsers\.jsx/);
   // 9. an endpoint the deployed server does not have yet must show a clear message, not a broken screen
   await p.evaluate(async () => { const a = await import('/src/services/supabase/auth.js'); await a.signOut(); });
   state.admin = false; state.profile = true; state.missing = new Set(['/study-groups']); seen.length = 0;
