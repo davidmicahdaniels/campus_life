@@ -24,15 +24,15 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
     seen.push({ m, path, body, auth: req.headers()['authorization'] });
     const R = (x) => route.fulfill({ ...x, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' } });
     if (m === 'OPTIONS') return R({ status: 204, body: '' });
-    if (state.groupMember && /^\/study-groups\/[^/]+$/.test(path) && m === 'GET') return R(ok({ id: path.split('/')[2], creator_id: 'p2', creator: { id: 'p2', full_name: 'Tunde Bello' }, name: 'CSC 301 Crew', subject: 'Algorithms', description: 'Weekly sessions', status: 'active', member_count: 4, my_membership_status: 'active', my_role: 'member', created_at: '2026-01-01T00:00:00Z' }));
+    if (state.groupMember && /^\/study-groups\/[^/]+$/.test(path) && m === 'GET') return R(ok({ id: path.split('/')[2], creator_id: me.id, creator: { id: me.id, full_name: me.full_name }, name: 'CSC 301 Crew', subject: 'Algorithms', description: 'Weekly sessions', status: 'active', member_count: 4, my_membership_status: 'active', my_role: 'member', created_at: '2026-01-01T00:00:00Z' }));
     if (state.groupMember && /^\/study-groups\/[^/]+\/members$/.test(path)) return R(ok([], { page: 1, limit: 20, total: 0, totalPages: 1 }));
     if (state.groupMember && /^\/study-groups\/[^/]+\/messages$/.test(path)) {
       if (m === 'POST') return R(ok({ id: 'g3', sender_id: me.id, content: body.content, created_at: '2026-01-02T11:00:00Z', sender: { full_name: me.full_name } }, null, 201));
       return R(ok([{ id: 'g2', sender_id: 'p2', content: 'second message', created_at: '2026-01-02T10:00:00Z', sender: { full_name: 'Tunde Bello' } }, { id: 'g1', sender_id: 'p2', content: 'first message', created_at: '2026-01-02T09:00:00Z', sender: { full_name: 'Tunde Bello' } }], { page: 1, limit: 50, total: 2, totalPages: 1 }));
     }
     if (state.groupMember && /^\/study-groups\/[^/]+\/resources$/.test(path)) {
-      if (m === 'POST') return R(ok({ id: 'r1', added_by: me.id, title: body.title, url: body.url, description: body.description || null, created_at: '2026-01-02T11:00:00Z', added_by_person: { full_name: me.full_name } }, null, 201));
-      return R(ok([], { page: 1, limit: 50, total: 0, totalPages: 1 }));
+      if (m === 'POST') { if (/whatsapp/i.test(body.url)) state.waLink = body.url; return R(ok({ id: 'r1', added_by: me.id, title: body.title, url: body.url, description: body.description || null, created_at: '2026-01-02T11:00:00Z', added_by_person: { full_name: me.full_name } }, null, 201)); }
+      return R(ok(state.waLink ? [{ id: 'wa1', added_by: me.id, title: 'WhatsApp group', url: state.waLink, description: null, created_at: '2026-01-02T11:00:00Z', added_by_person: { full_name: me.full_name } }] : [], { page: 1, limit: 50, total: state.waLink ? 1 : 0, totalPages: 1 }));
     }
     if (state.missing && state.missing.has(path)) return R(err(404, 'Route not found: ' + m + ' /api/v1' + path));
     if (state.admin) { const f = fake.handle(m, path, Object.fromEntries(u.searchParams), body, { admin: true, profile: true }); seen.push({ m, path, q: Object.fromEntries(u.searchParams), body, auth: req.headers().authorization, done: true }); return R({ status: f.status, contentType: 'application/json', body: JSON.stringify(f.body) }); }
@@ -131,12 +131,27 @@ const check = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log(
   await p.getByLabel('Message the group').fill('hello group'); await p.getByRole('button', { name: 'Send message' }).click(); await p.waitForTimeout(800);
   check('sending posts the text to the group chat', seen.some((x) => x.m === 'POST' && /\/study-groups\/[^/]+\/messages$/.test(x.path) && x.body && x.body.content === 'hello group'));
   await p.getByRole('tab', { name: 'Resources' }).click(); await p.waitForTimeout(500);
-  await p.getByLabel('Title').fill('Past questions'); await p.getByLabel('Link').fill('not a link'); await p.getByRole('button', { name: 'Add resource' }).click(); await p.waitForTimeout(400);
+  await p.getByLabel('Title', { exact: true }).fill('Past questions'); await p.getByLabel('Link', { exact: true }).fill('not a link'); await p.getByRole('button', { name: 'Add resource' }).click(); await p.waitForTimeout(400);
   check('a bad link is refused before anything is sent', !seen.some((x) => x.m === 'POST' && /resources$/.test(x.path)) && /full link/i.test(await p.locator('body').innerText()));
-  await p.getByLabel('Link').fill('https://example.org/notes'); await p.getByRole('button', { name: 'Add resource' }).click(); await p.waitForTimeout(800);
+  await p.getByLabel('Link', { exact: true }).fill('https://example.org/notes'); await p.getByRole('button', { name: 'Add resource' }).click(); await p.waitForTimeout(800);
   check('a good link is added to the group', seen.some((x) => x.m === 'POST' && /resources$/.test(x.path) && x.body && x.body.url === 'https://example.org/notes' && x.body.title === 'Past questions'));
   check('the new link shows in the list', /Past questions/.test(await p.locator('body').innerText()));
   state.groupMember = false;
+  // 11. full screen chat and the WhatsApp group link
+  state.groupMember = true; seen.length = 0;
+  await p.goto(APP + '/study-groups/' + ID); await p.waitForTimeout(2500);
+  check('a manager is offered a place to add the WhatsApp group', await p.getByLabel('WhatsApp group invite link').count() === 1);
+  await p.getByLabel('WhatsApp group invite link').fill('https://example.org/not-whatsapp'); await p.getByRole('button', { name: 'Add WhatsApp group' }).click(); await p.waitForTimeout(400);
+  check('a link that is not a WhatsApp invite is refused before anything is sent', !seen.some((x) => x.m === 'POST' && /resources$/.test(x.path)) && /chat\.whatsapp\.com/.test(await p.locator('body').innerText()));
+  await p.getByLabel('WhatsApp group invite link').fill('https://chat.whatsapp.com/AbCdEf12345'); await p.getByRole('button', { name: 'Add WhatsApp group' }).click(); await p.waitForTimeout(1200);
+  const wa = p.getByRole('link', { name: /Join the WhatsApp group/ });
+  check('members then see a Join the WhatsApp group button that opens the invite', (await wa.count()) === 1 && (await wa.getAttribute('href')) === 'https://chat.whatsapp.com/AbCdEf12345' && (await wa.getAttribute('target')) === '_blank' && /noopener/.test((await wa.getAttribute('rel')) || ''));
+  await p.getByRole('button', { name: 'Open the chat full screen' }).click(); await p.waitForTimeout(400);
+  const box = await p.locator('[role=dialog]').first().boundingBox(); const vp = p.viewportSize();
+  check('the chat opens over the whole screen', !!box && box.x <= 1 && box.y <= 1 && box.width >= vp.width - 2 && box.height >= vp.height - 2, JSON.stringify(box));
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  check('Escape leaves full screen', (await p.locator('[role=dialog]').count()) === 0 || !(await p.locator('[role=dialog]').first().isVisible().catch(() => false)));
+  state.groupMember = false; state.waLink = null;
   console.log(`\n${pass} passed, ${fail} failed`);
   await br.close(); process.exit(fail ? 1 : 0);
 })();
